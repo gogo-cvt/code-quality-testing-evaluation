@@ -55,7 +55,7 @@ const initDatabase = (database) => {
         }
 
         if (result.count === 0) {
-          const bcrypt = require('bcryptjs');
+          const bcrypt = import('bcryptjs');
           const hashedPassword = bcrypt.hashSync('admin123', 8);
 
           database.run(
@@ -107,4 +107,4 @@ const initDatabase = (database) => {
   });
 };
 
-module.exports = initDatabase;
+export { initDatabase };

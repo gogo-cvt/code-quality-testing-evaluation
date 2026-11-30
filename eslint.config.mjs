@@ -26,13 +26,13 @@ export default defineConfig([
   // Backend configuration
   {
     files: ['packages/backend/src/**/*.{js,mjs,cjs}'],
-    ...pluginNode.configs['flat/recommended-script'],
+    ...pluginNode.configs['flat/recommended-module'],
     plugins: {
-      ...pluginNode.configs['flat/recommended-script'].plugins,
+      ...pluginNode.configs['flat/recommended-module'].plugins,
       unicorn
     },
     rules: {
-      ...pluginNode.configs['flat/recommended-script'].rules,
+      ...pluginNode.configs['flat/recommended-module'].rules,
       ...unicornRules,
       'n/no-process-exit': 'off',
       'n/no-unpublished-import': 'off',

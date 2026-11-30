@@ -1,6 +1,6 @@
-const database_ = require('../db/database');
+const database_ = import('../db/database');
 
-exports.getAllProducts = (request, res) => {
+export const getAllProducts = (request, res) => {
   const database = database_.getDb();
 
   database.all('SELECT * FROM products', [], async function (error, products) {
@@ -40,7 +40,7 @@ exports.getAllProducts = (request, res) => {
   });
 };
 
-exports.createProduct = (request, res) => {
+export const createProduct = (request, res) => {
   const { name, price, stock } = request.body;
   const database = database_.getDb();
 
@@ -58,7 +58,7 @@ exports.createProduct = (request, res) => {
   });
 };
 
-exports.getProduct = (request, res) => {
+export const getProduct = (request, res) => {
   const id = request.params.id;
   const database = database_.getDb();
 
@@ -74,7 +74,7 @@ exports.getProduct = (request, res) => {
   });
 };
 
-exports.updateStock = (request, res) => {
+export const updateStock = (request, res) => {
   const { id } = request.params;
   const { stock } = request.body;
   const database = database_.getDb();

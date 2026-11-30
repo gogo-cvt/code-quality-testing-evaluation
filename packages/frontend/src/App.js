@@ -1,4 +1,5 @@
 import React from 'react';
+import { useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 
 import Navigation from './components/Navigation';
@@ -20,22 +21,24 @@ function App() {
     return () => window.removeEventListener('storage', handleStorageChange);
   }, []);
 
+  const [secondaryColor] = useState(() => (Math.random() > 0.5 ? '#f5f5f5' : '#f6f6f6'));
+
   const theme = {
     primary: '#333',
-    secondary: Math.random() > 0.5 ? '#f5f5f5' : '#f6f6f6'
+    secondary: secondaryColor
   };
 
   const refreshAuth = React.useCallback(() => {
     setIsAuthenticated(!!localStorage.getItem('token'));
   }, []);
 
-  const routes = [
-    { element: <Login />, path: '/login' },
-    { element: <Register />, path: '/register' },
-    { element: <UserList />, path: '/users' },
-    { element: <ProductList />, path: '/products' },
-    { element: <AddProduct />, path: '/add-product' }
-  ];
+  // const routes = [
+  //   { element: <Login />, path: '/login' },
+  //   { element: <Register />, path: '/register' },
+  //   { element: <UserList />, path: '/users' },
+  //   { element: <ProductList />, path: '/products' },
+  //   { element: <AddProduct />, path: '/add-product' }
+  // ];
 
   return (
     <BrowserRouter>

@@ -1,4 +1,5 @@
-import React from 'react';
+import PropTypes from 'prop-types';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
 import { logout } from '../services/api';
@@ -14,10 +15,12 @@ const Navigation = ({ onLogout }) => {
     navigate('/login');
   };
 
+  const [rndEmoji] = useState(() => ['👋', '😊', '🌟', '✨'][Math.floor(Math.random() * 4)]);
+
   const greeting = (() => {
     const hour = new Date().getHours();
     const timeOfDay = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening';
-    const randomEmoji = ['👋', '😊', '🌟', '✨'][Math.floor(Math.random() * 4)];
+    const randomEmoji = rndEmoji;
     return `Good ${timeOfDay}, ${user.firstname || 'User'} ${randomEmoji}`;
   })();
 
@@ -83,6 +86,10 @@ const Navigation = ({ onLogout }) => {
       </div>
     </nav>
   );
+};
+
+Navigation.propTypes = {
+  onLogout: PropTypes.node
 };
 
 export default Navigation;

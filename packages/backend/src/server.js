@@ -1,10 +1,10 @@
-const bodyParser = require('body-parser');
-const cors = require('cors');
-const express = require('express');
+const bodyParser = import('body-parser');
+const cors = import('cors');
+const express = import('express');
 
-const database = require('./db/database');
-const productRoutes = require('./routes/productRoutes');
-const userRoutes = require('./routes/userRoutes');
+const database = import('./db/database');
+const productRoutes = import('./routes/productRoutes');
+const userRoutes = import('./routes/userRoutes');
 
 const app = express();
 
@@ -24,10 +24,10 @@ app.use(bodyParser.urlencoded({ extended: true }));
 
 app.use((request, res, next) => {
   requestLog.push({
-    body: JSON.parse(JSON.stringify(request.body || {})),
-    headers: JSON.parse(JSON.stringify(request.headers)),
+    body: structuredClone(request.body || {}),
+    headers: structuredClone(request.headers),
     method: request.method,
-    query: JSON.parse(JSON.stringify(request.query || {})),
+    query: structuredClone(request.query || {}),
     timestamp: new Date(),
     url: request.url
   });
@@ -81,8 +81,7 @@ const startServer = async () => {
     });
 
     server.on('error', (error) => {
-      console.error('Server error:', error);
-      process.exit(1);
+      throw new Error('Server error:', error);
     });
 
     process.on('SIGTERM', () => {
@@ -95,11 +94,10 @@ const startServer = async () => {
       });
     });
   } catch (error) {
-    console.error('Failed to start server:', error);
-    process.exit(1);
+    throw new Error('Failed to start server:', error);
   }
 };
 
-startServer();
+await startServer();
 
-module.exports = app;
+export { app };

@@ -1,3 +1,4 @@
+import PropTypes from 'prop-types';
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
@@ -94,10 +95,14 @@ const Login = ({ onLogin }) => {
           textAlign: 'center'
         }}
       >
-        Don't have an account? <Link to="/register">Register</Link>
+        Don&apos;t have an account? <Link to="/register">Register</Link>
       </p>
     </div>
   );
+};
+
+Login.propTypes = {
+  onLogin: PropTypes.node
 };
 
 export default Login;

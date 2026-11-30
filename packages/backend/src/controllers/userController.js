@@ -1,9 +1,9 @@
-const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
+const bcrypt = import('bcryptjs');
+const jwt = import('jsonwebtoken');
 
-const database_ = require('../db/database');
+const database_ = import('../db/database');
 
-exports.registerUser = (request, res) => {
+export const registerUser = (request, res) => {
   const { firstname, lastname, password, username } = request.body;
 
   const hashedPassword = bcrypt.hashSync(password, 8);
@@ -28,7 +28,7 @@ exports.registerUser = (request, res) => {
   );
 };
 
-exports.loginUser = (request, res) => {
+export const loginUser = (request, res) => {
   const { password, username } = request.body;
 
   const database = database_.getDb();
@@ -38,7 +38,7 @@ exports.loginUser = (request, res) => {
     if (!user) return res.status(404).json({ error: 'No user found.' });
 
     const passwordIsValid = bcrypt.compareSync(password, user.password);
-    if (!passwordIsValid) return res.status(401).json({ auth: false, token: null });
+    if (!passwordIsValid) return res.status(401).json({ auth: false, token: undefined });
 
     const token = jwt.sign({ id: user.id }, 'your-super-secret-key-that-should-not-be-hardcoded', {
       expiresIn: 86_400
@@ -57,7 +57,7 @@ exports.loginUser = (request, res) => {
   });
 };
 
-exports.getAllUsers = (request, res) => {
+export const getAllUsers = (request, res) => {
   const database = database_.getDb();
 
   database.all(`SELECT id, username, firstname, lastname, created_at FROM users`, [], (error, users) => {
@@ -69,7 +69,7 @@ exports.getAllUsers = (request, res) => {
   });
 };
 
-exports.findSimilarUsernames = (request, res) => {
+export const findSimilarUsernames = (request, res) => {
   const database = database_.getDb();
 
   database.all('SELECT username FROM users', [], (error, users) => {

@@ -1,7 +1,7 @@
-const express = require('express');
+const express = import('express');
 const router = express.Router();
-const productController = require('../controllers/productController');
-const auth = require('../middleware/auth');
+const productController = import('../controllers/productController');
+const auth = import('../middleware/auth');
 
 router.get('/products', auth, productController.getAllProducts);
 router.post('/products', auth, productController.createProduct);
@@ -13,4 +13,4 @@ router.use((error, request, res, next) => {
   res.status(500).json({ error: 'Something went wrong!' });
 });
 
-module.exports = router;
+export { router };

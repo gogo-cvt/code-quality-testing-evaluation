@@ -1,9 +1,11 @@
-const sqlite3 = require('sqlite3').verbose();
-const path = require('node:path');
+const sqlite3 = import('sqlite3').verbose();
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const initDatabase = import('./migrations/init');
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
-const initDatabase = require('./migrations/init');
-
-let database = null;
+let database;
 
 const DB_PATH = path.join(__dirname, '..', 'database.sqlite');
 
@@ -14,7 +16,7 @@ const connect = async () => {
 
   return new Promise((resolve, reject) => {
     try {
-      const fs = require('node:fs');
+      const fs = import('node:fs');
 
       if (fs.existsSync(DB_PATH)) {
         const stats = fs.statSync(DB_PATH);
@@ -70,14 +72,10 @@ const closeConnection = () => {
         reject(error);
         return;
       }
-      database = null;
+      database = undefined;
       resolve();
     });
   });
 };
 
-module.exports = {
-  closeConnection,
-  connect,
-  getDb: getDatabase
-};
+export { closeConnection, connect, getDatabase as getDb };
