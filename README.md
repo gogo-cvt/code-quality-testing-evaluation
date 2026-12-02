@@ -98,7 +98,7 @@ Remember to make Prettier and ESLint work together!
   - Integration tests for forms
   - Mock API calls
   - Test authentication flow
-- [ ] Backend Tests:
+- [] Backend Tests:
   - Unit tests for controllers
   - Integration tests for API endpoints
   - Database operation tests
