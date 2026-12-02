@@ -14,16 +14,17 @@
     "lighthouse": "npm run build --workspace=frontend && lhci autorun",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "prepare": "husky"
+    "prepare": "husky",
+    "typecheck": "npm run typecheck --workspace=frontend"
   },
   "lint-staged": {
-    "**/*.{js,jsx,mjs,cjs}": [
+    "**/*.{json,md}": [
+      "prettier --write"
+    ],
+    "**/*.{js,jsx,mjs,cjs,ts,tsx}": [
       "eslint --fix",
       "prettier --write",
       "node scripts/run-related-tests.js"
-    ],
-    "**/*.{json,md}": [
-      "prettier --write"
     ]
   },
   "devDependencies": {
@@ -42,6 +43,8 @@
     "globals": "^17.12.0",
     "husky": "^9.1.7",
     "lint-staged": "^16.2.6",
-    "prettier": "^3.9.7"
+    "prettier": "^3.9.7",
+    "typescript": "~4.9.5",
+    "typescript-eslint": "^8.74.0"
   }
 }

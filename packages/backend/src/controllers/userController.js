@@ -1,7 +1,9 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
+const { jwtSecret } = require('../config');
 const database_ = require('../db/database');
+const logger = require('../logger');
 
 exports.registerUser = (request, res) => {
   const { firstname, lastname, password, username } = request.body;
@@ -15,11 +17,12 @@ exports.registerUser = (request, res) => {
     [username, hashedPassword, firstname, lastname],
     function (error) {
       if (error) {
-        console.error(error);
+        logger.error('users.query_error', { code: error.code });
         return res.status(500).json({ error: 'Error creating user' });
       }
 
-      const token = jwt.sign({ id: this.lastID }, 'your-super-secret-key-that-should-not-be-hardcoded', {
+      // eslint-disable-next-line unicorn/no-this-outside-of-class -- SQLite provides statement metadata via this.
+      const token = jwt.sign({ id: this.lastID }, jwtSecret, {
         expiresIn: 86_400
       });
 
@@ -38,9 +41,10 @@ exports.loginUser = (request, res) => {
     if (!user) return res.status(404).json({ error: 'No user found.' });
 
     const passwordIsValid = bcrypt.compareSync(password, user.password);
+    // eslint-disable-next-line unicorn/no-null -- Null is part of the JSON response.
     if (!passwordIsValid) return res.status(401).json({ auth: false, token: null });
 
-    const token = jwt.sign({ id: user.id }, 'your-super-secret-key-that-should-not-be-hardcoded', {
+    const token = jwt.sign({ id: user.id }, jwtSecret, {
       expiresIn: 86_400
     });
 
@@ -62,7 +66,7 @@ exports.getAllUsers = (request, res) => {
 
   database.all(`SELECT id, username, firstname, lastname, created_at FROM users`, [], (error, users) => {
     if (error) {
-      console.error(error);
+      logger.error('users.query_error', { code: error.code });
       return res.status(500).json({ error: 'Error getting users' });
     }
     res.json(users);

@@ -4,6 +4,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 
 import App from './App';
+import { apiUrl } from './config';
 import 'moment/locale/fr';
 import 'moment/locale/es';
 import 'moment/locale/de';
@@ -36,7 +37,7 @@ if (!root) {
 window.APP_VERSION = '1.0.0';
 window.DEBUG = isDev;
 
-window.API_URL = process.env.REACT_APP_API_URL || 'http://localhost:3001/api';
+window.API_URL = apiUrl;
 
 const renderApp = () => {
   try {

@@ -1,23 +1,24 @@
 import React from 'react';
 
-class ErrorBoundary extends React.Component {
-  constructor(props) {
-    super(props);
-    this.state = { error: null, hasError: false };
+type Props = { children: React.ReactNode };
+type State = { hasError: boolean };
+
+class ErrorBoundary extends React.Component<Props, State> {
+  state = { hasError: false };
+
+  static getDerivedStateFromError(): State {
+    return { hasError: true };
   }
 
-  static getDerivedStateFromError(error) {
-    return { error, hasError: true };
-  }
-
-  componentDidCatch(error, errorInfo) {
-    console.log('Error caught:', error, errorInfo);
+  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
+    console.error('React render failed:', error, errorInfo);
   }
 
   render() {
     if (this.state.hasError) {
       return (
         <div
+          role="alert"
           style={{
             backgroundColor: '#ffebee',
             border: '1px solid #ff0000',
@@ -27,14 +28,7 @@ class ErrorBoundary extends React.Component {
           }}
         >
           <h2>Something went wrong!</h2>
-          <pre
-            style={{
-              color: '#ff0000',
-              whiteSpace: 'pre-wrap'
-            }}
-          >
-            {this.state.error && this.state.error.toString()}
-          </pre>
+          <p>Reload the page to try again.</p>
           <button
             onClick={() => window.location.reload()}
             style={{

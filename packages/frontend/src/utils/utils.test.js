@@ -10,39 +10,39 @@ describe('validation', () => {
   ])('validates email %s', (value, expected) => expect(validateEmail(value)).toBe(expected));
 
   test('accepts a strong password and lists all failures for a weak one', () => {
-    expect(validatePassword('Secret123')).toEqual({ isValid: true, errors: [] });
+    expect(validatePassword('Secret123')).toEqual({ errors: [], isValid: true });
     expect(validatePassword('!')).toEqual({
-      isValid: false,
       errors: [
         'Password must be at least 8 characters',
         'Password must contain uppercase',
         'Password must contain lowercase',
         'Password must contain number'
-      ]
+      ],
+      isValid: false
     });
   });
 
   test('validates a complete user and identifies missing fields', () => {
-    expect(validateUser({ firstname: 'Alice', lastname: 'Smith', username: 'alice', password: 'Secret123' })).toEqual({
-      isValid: true,
-      errors: {}
+    expect(validateUser({ firstname: 'Alice', lastname: 'Smith', password: 'Secret123', username: 'alice' })).toEqual({
+      errors: {},
+      isValid: true
     });
     expect(validateUser({})).toEqual({
-      isValid: false,
       errors: {
         firstname: 'First name is required',
         lastname: 'Last name is required',
-        username: 'Username is required',
-        password: 'Password is required'
-      }
+        password: 'Password is required',
+        username: 'Username is required'
+      },
+      isValid: false
     });
-    const errors = validateUser({ firstname: 'Alice', lastname: 'Smith', username: 'ab', password: 'short' }).errors;
+    const errors = validateUser({ firstname: 'Alice', lastname: 'Smith', password: 'short', username: 'ab' }).errors;
     expect(errors.username).toBe('Username too short');
     expect(errors.password).toContain('Password must contain number');
   });
 
   test('accepts a positive-priced product with available stock', () => {
-    expect(validateProduct({ name: 'Mouse', price: 25, stock: 3 })).toEqual({ valid: true, errors: {} });
+    expect(validateProduct({ name: 'Mouse', price: 25, stock: 3 })).toEqual({ errors: {}, valid: true });
   });
 
   test.each([
@@ -58,13 +58,13 @@ describe('validation', () => {
   });
 
   test.each([0, '0'])('accepts zero stock: %s', (stock) => {
-    expect(validateProduct({ name: 'Mouse', price: 25, stock })).toEqual({ valid: true, errors: {} });
+    expect(validateProduct({ name: 'Mouse', price: 25, stock })).toEqual({ errors: {}, valid: true });
   });
 
   test.each([undefined, null, '', 'invalid'])('rejects missing or nonnumeric stock: %s', (stock) => {
     expect(validateProduct({ name: 'Mouse', price: 25, stock })).toEqual({
-      valid: false,
-      errors: { stock: ['Stock must be a number'] }
+      errors: { stock: ['Stock must be a number'] },
+      valid: false
     });
   });
 });

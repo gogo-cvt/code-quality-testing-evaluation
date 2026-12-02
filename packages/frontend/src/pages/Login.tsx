@@ -1,22 +1,23 @@
-import React, { useState } from 'react';
+import React, { type FormEvent, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
 import { loginUser } from '../services/api';
 
-const Login = ({ onLogin }) => {
+const Login = ({ onLogin }: { onLogin: () => void }) => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const navigate = useNavigate();
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     try {
       await loginUser(username, password);
       onLogin();
       navigate('/products');
     } catch (err) {
-      setError(err.error || 'An error occurred');
+      const message = err && typeof err === 'object' && 'error' in err ? (err as { error?: unknown }).error : undefined;
+      setError(typeof message === 'string' && message ? message : 'An error occurred');
     }
   };
 

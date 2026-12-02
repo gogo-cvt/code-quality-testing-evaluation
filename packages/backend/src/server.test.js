@@ -1,12 +1,12 @@
 const db = require('./db/database');
 const app = require('./server');
-jest.mock('./db/database', () => ({ connect: jest.fn(), closeConnection: jest.fn() }));
+jest.mock('./db/database', () => ({ closeConnection: jest.fn(), connect: jest.fn() }));
 
 let server;
 let listeners;
 let exit;
 beforeEach(() => {
-  server = { on: jest.fn(), close: jest.fn((callback) => callback()) };
+  server = { close: jest.fn((callback) => callback()), on: jest.fn() };
   listeners = {};
   jest.spyOn(process, 'on').mockImplementation((event, callback) => {
     listeners[event] = callback;
@@ -28,7 +28,7 @@ afterEach(() => jest.restoreAllMocks());
 test('connects the database before listening', async () => {
   expect(await app.startServer()).toBe(server);
   expect(db.connect).toHaveBeenCalledTimes(1);
-  expect(app.listen).toHaveBeenCalledWith(process.env.PORT || 3001, expect.any(Function));
+  expect(app.listen).toHaveBeenCalledWith(Number(process.env.PORT ?? 3001), expect.any(Function));
   expect(db.connect.mock.invocationCallOrder[0]).toBeLessThan(app.listen.mock.invocationCallOrder[0]);
   expect(server.on).toHaveBeenCalledWith('error', expect.any(Function));
   expect(exit).not.toHaveBeenCalled();
@@ -39,7 +39,7 @@ test('exits on a failed database connection', async () => {
   db.connect.mockRejectedValue(error);
   await app.startServer();
   expect(app.listen).not.toHaveBeenCalled();
-  expect(console.error).toHaveBeenCalledWith('Failed to start server:', error);
+  expect(console.error).toHaveBeenCalledWith(expect.stringContaining('server.start_error'));
   expect(exit).toHaveBeenCalledWith(1);
 });
 
@@ -47,7 +47,7 @@ test('handles a server listening error', async () => {
   await app.startServer();
   const error = new Error('Port in use');
   server.on.mock.calls.find(([event]) => event === 'error')[1](error);
-  expect(console.error).toHaveBeenCalledWith('Server error:', error);
+  expect(console.error).toHaveBeenCalledWith(expect.stringContaining('server.listen_error'));
   expect(exit).toHaveBeenCalledWith(1);
 });
 

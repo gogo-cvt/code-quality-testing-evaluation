@@ -10,7 +10,8 @@ const all = (sql, params = []) =>
 const run = (sql, params = []) =>
   new Promise((resolve, reject) => {
     db.getDb().run(sql, params, function (error) {
-      error ? reject(error) : resolve({ id: this.lastID, changes: this.changes });
+      // eslint-disable-next-line unicorn/no-this-outside-of-class -- SQLite provides statement metadata via this.
+      error ? reject(error) : resolve({ changes: this.changes, id: this.lastID });
     });
   });
 
@@ -39,8 +40,10 @@ test('reuses the connection and supports insert, read, update and delete', async
   expect(await all('SELECT name, price, stock FROM products WHERE id = ?', [created.id])).toEqual([
     { name: 'Mouse', price: 25, stock: 0 }
   ]);
-  expect((await run('UPDATE products SET stock = ? WHERE id = ?', [12, created.id])).changes).toBe(1);
-  expect((await all('SELECT stock FROM products WHERE id = ?', [created.id]))[0].stock).toBe(12);
+  const updated = await run('UPDATE products SET stock = ? WHERE id = ?', [12, created.id]);
+  expect(updated.changes).toBe(1);
+  const [product] = await all('SELECT stock FROM products WHERE id = ?', [created.id]);
+  expect(product.stock).toBe(12);
   await run('DELETE FROM products WHERE id = ?', [created.id]);
   expect(await all('SELECT * FROM products WHERE id = ?', [created.id])).toEqual([]);
 });

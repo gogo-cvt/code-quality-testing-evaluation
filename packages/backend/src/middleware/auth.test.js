@@ -1,12 +1,12 @@
 const jwt = require('jsonwebtoken');
 
+const { jwtSecret } = require('../config');
 const auth = require('./auth');
-const secret = 'your-super-secret-key-that-should-not-be-hardcoded';
 
 test('attaches a verified user and continues the request', () => {
-  const token = jwt.sign({ id: 42 }, secret, { expiresIn: 60 });
+  const token = jwt.sign({ id: 42 }, jwtSecret, { expiresIn: 60 });
   const req = { headers: { authorization: `Bearer ${token}` } };
-  const res = { status: jest.fn().mockReturnThis(), json: jest.fn() };
+  const res = { json: jest.fn(), status: jest.fn().mockReturnThis() };
   const next = jest.fn();
   auth(req, res, next);
   expect(req.user.id).toBe(42);
@@ -19,12 +19,12 @@ test.each([
   ['Bearer invalid', 'Failed to authenticate token'],
   ['Bearer', 'Failed to authenticate token'],
   [`Bearer ${jwt.sign({ id: 1 }, 'wrong-secret')}`, 'Failed to authenticate token'],
-  [`Bearer ${jwt.sign({ id: 1 }, secret, { expiresIn: -1 })}`, 'Failed to authenticate token']
+  [`Bearer ${jwt.sign({ id: 1 }, jwtSecret, { expiresIn: -1 })}`, 'Failed to authenticate token']
 ])('rejects missing, malformed, expired and forged tokens: %s', (authorization, error) => {
   const log = jest.spyOn(console, 'error').mockImplementation(() => {});
   try {
     const req = { headers: { authorization } };
-    const res = { status: jest.fn().mockReturnThis(), json: jest.fn() };
+    const res = { json: jest.fn(), status: jest.fn().mockReturnThis() };
     const next = jest.fn();
     auth(req, res, next);
     expect(res.status).toHaveBeenCalledWith(401);

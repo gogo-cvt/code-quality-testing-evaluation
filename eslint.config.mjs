@@ -8,6 +8,7 @@ import pluginReactHooks from 'eslint-plugin-react-hooks';
 import unicorn from 'eslint-plugin-unicorn';
 import { defineConfig } from 'eslint/config';
 import globals from 'globals';
+import tseslint from 'typescript-eslint';
 
 const unicornRules = { ...(unicorn.configs?.recommended?.rules ?? {}) };
 
@@ -37,11 +38,18 @@ export default defineConfig([
       'n/no-process-exit': 'off',
       'n/no-unpublished-import': 'off',
       'no-unused-vars': ['error', { argsIgnorePattern: '^(next|req|res|_)' }],
-      'unicorn/no-process-exit': 'off',
-      'unicorn/no-this-outside-of-class': 'off',
-      'unicorn/prefer-module': 'off',
       'unicorn/filename-case': 'off',
+      'unicorn/prefer-module': 'off',
       'unicorn/prevent-abbreviations': 'off'
+    }
+  },
+
+  {
+    files: ['packages/backend/src/server.js'],
+    rules: {
+      // CommonJS entry point owns startup and shutdown of the process.
+      'unicorn/no-process-exit': 'off',
+      'unicorn/prefer-top-level-await': 'off'
     }
   },
 
@@ -79,35 +87,36 @@ export default defineConfig([
   },
 
   {
-    files: ['**/*.test.js', '**/setupTests.js'],
-    languageOptions: {
-      globals: {
-        ...globals.jest
-      }
-    },
+    files: ['packages/backend/src/**/*.test.js'],
     rules: {
-      'n/no-unpublished-require': 'off'
+      'n/no-unpublished-require': ['error', { allowModules: ['supertest'] }],
+      // SQLite callbacks and JSON response fixtures use null.
+      'unicorn/no-null': 'off'
     }
+  },
+  {
+    files: ['packages/*/src/**/*.test.js', 'packages/frontend/src/setupTests.js'],
+    languageOptions: { globals: globals.jest }
   },
 
   {
-    rules: {
-      'perfectionist/sort-jsx-props': 'off',
-      'perfectionist/sort-modules': 'off',
-      'perfectionist/sort-objects': 'off',
-      'react-hooks/purity': 'off',
-      'react-hooks/set-state-in-effect': 'off',
-      'react/prop-types': 'off',
-      'unicorn/no-await-expression-member': 'off',
-      'unicorn/no-null': 'off',
-      'unicorn/prefer-structured-clone': 'off',
-      'unicorn/prefer-top-level-await': 'off'
-    }
+    extends: [tseslint.configs.recommended],
+    files: ['packages/frontend/src/**/*.{ts,tsx}'],
+    rules: { 'react/prop-types': 'off' }
   },
 
   // Prettier
   eslintPluginPrettierRecommended,
 
   // Ignored directories
-  { ignores: ['node_modules/**', '**/dist/**', '**/build/**', '**/coverage/**', '.lighthouseci/**'] }
+  {
+    ignores: [
+      'node_modules/**',
+      'dist/**',
+      'build/**',
+      'packages/frontend/build/**',
+      '**/coverage/**',
+      '.lighthouseci/**'
+    ]
+  }
 ]);

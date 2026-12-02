@@ -2,11 +2,12 @@ import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
 import { logout } from '../services/api';
+import { readStoredUser } from '../stores/auth';
 
-const Navigation = ({ onLogout }) => {
+const Navigation = ({ onLogout }: { onLogout: () => void }) => {
   const navigate = useNavigate();
 
-  const user = JSON.parse(localStorage.getItem('user') || '{}');
+  const user = readStoredUser();
 
   const handleLogout = () => {
     logout();
@@ -14,12 +15,11 @@ const Navigation = ({ onLogout }) => {
     navigate('/login');
   };
 
-  const greeting = (() => {
+  const [greetingPrefix] = React.useState(() => {
     const hour = new Date().getHours();
     const timeOfDay = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening';
-    const randomEmoji = ['👋', '😊', '🌟', '✨'][Math.floor(Math.random() * 4)];
-    return `Good ${timeOfDay}, ${user.firstname || 'User'} ${randomEmoji}`;
-  })();
+    return timeOfDay;
+  });
 
   return (
     <nav
@@ -65,7 +65,7 @@ const Navigation = ({ onLogout }) => {
             marginRight: '20px'
           }}
         >
-          {greeting}
+          Good {greetingPrefix}, {user?.firstname || 'User'} 👋
         </span>
         <button
           onClick={handleLogout}

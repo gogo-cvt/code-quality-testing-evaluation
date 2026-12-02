@@ -1,4 +1,5 @@
 const database_ = require('../db/database');
+const logger = require('../logger');
 
 exports.getAllProducts = (request, res) => {
   const database = database_.getDb();
@@ -46,10 +47,11 @@ exports.createProduct = (request, res) => {
 
   database.run(`INSERT INTO products (name, price, stock) VALUES (?, ?, ?)`, [name, price, stock], function (error) {
     if (error) {
-      console.error(error);
+      logger.error('products.create_error', { code: error.code });
       return res.status(500).json({ error: 'Error creating product' });
     }
     res.status(201).json({
+      // eslint-disable-next-line unicorn/no-this-outside-of-class -- SQLite provides statement metadata via this.
       id: this.lastID,
       name,
       price,
@@ -83,6 +85,7 @@ exports.updateStock = (request, res) => {
     if (error) {
       return res.status(500).json({ error: 'Failed to update stock' });
     }
+    // eslint-disable-next-line unicorn/no-this-outside-of-class -- SQLite provides statement metadata via this.
     if (this.changes === 0) {
       return res.status(404).json({ error: 'Product not found' });
     }

@@ -1,9 +1,10 @@
 const sqlite3 = require('sqlite3').verbose();
 const path = require('node:path');
 
+const logger = require('../logger');
 const initDatabase = require('./migrations/init');
 
-let db = null;
+let db;
 
 const DB_PATH = path.join(__dirname, '..', 'database.sqlite');
 
@@ -14,36 +15,26 @@ const connect = async (dbPath = DB_PATH) => {
 
   return new Promise((resolve, reject) => {
     try {
-      const fs = require('node:fs');
-
-      if (fs.existsSync(dbPath)) {
-        const stats = fs.statSync(dbPath);
-        console.log('Database file size:', stats.size, 'bytes');
-
-        const files = fs.readdirSync(__dirname);
-        console.log('Files in db directory:', files.length);
-      }
-
       db = new sqlite3.Database(dbPath, async (err) => {
         if (err) {
-          console.error('Error connecting to database:', err);
+          logger.error('db.connect_error', { code: err.code });
           reject(err);
           return;
         }
 
-        console.log('Connected to SQLite database');
+        logger.info('db.connected');
 
         try {
           await initDatabase(db);
-          console.log('Database initialized');
+          logger.info('db.initialized');
           resolve(db);
         } catch (error) {
-          console.error('Error initializing database:', error);
+          logger.error('db.init_error', { code: error.code });
           reject(error);
         }
       });
     } catch (error) {
-      console.error('Failed to create database connection:', error);
+      logger.error('db.create_error', { code: error.code });
       reject(error);
     }
   });
@@ -66,18 +57,18 @@ const closeConnection = () => {
 
     db.close((err) => {
       if (err) {
-        console.error('Error closing database:', err);
+        logger.error('db.close_error', { code: err.code });
         reject(err);
         return;
       }
-      db = null;
+      db = undefined;
       resolve();
     });
   });
 };
 
 module.exports = {
+  closeConnection,
   connect,
-  getDb,
-  closeConnection
+  getDb
 };

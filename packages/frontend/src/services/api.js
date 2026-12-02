@@ -1,31 +1,31 @@
 import axios from 'axios';
 
-const API_URL = 'http://localhost:3001/api';
+import { apiUrl } from '../config';
+import { useAuthStore } from '../stores/auth';
 
 export const loginUser = async (username, password) => {
   try {
-    const response = await axios.post(`${API_URL}/auth/login`, {
+    const response = await axios.post(`${apiUrl}/auth/login`, {
       password,
       username
     });
-    localStorage.setItem('token', response.data.token);
-    localStorage.setItem('user', JSON.stringify(response.data.user));
+    useAuthStore.getState().save(response.data.token, response.data.user);
     return response.data;
   } catch (error) {
-    throw error.response.data;
+    throw error.response?.data ?? error;
   }
 };
 
 export const registerUser = async (userData) => {
-  const response = await axios.post(`${API_URL}/auth/register`, userData);
-  localStorage.setItem('token', response.data.token);
+  const response = await axios.post(`${apiUrl}/auth/register`, userData);
+  useAuthStore.getState().save(response.data.token);
   return response.data;
 };
 
 export async function getUsers() {
   const token = localStorage.getItem('token');
   return axios
-    .get(`${API_URL}/auth/users`, {
+    .get(`${apiUrl}/auth/users`, {
       headers: { Authorization: `Bearer ${token}` }
     })
     .then((response) => response.data);
@@ -34,7 +34,7 @@ export async function getUsers() {
 export const getProducts = async () => {
   try {
     const token = localStorage.getItem('token');
-    const response = await axios.get(`${API_URL}/products`, {
+    const response = await axios.get(`${apiUrl}/products`, {
       headers: { Authorization: `Bearer ${token}` }
     });
 
@@ -75,13 +75,12 @@ export const getProducts = async () => {
 
 export const createProduct = async (productData) => {
   const token = localStorage.getItem('token');
-  const response = await axios.post(`${API_URL}/products`, productData, {
+  const response = await axios.post(`${apiUrl}/products`, productData, {
     headers: { Authorization: `Bearer ${token}` }
   });
   return response.data;
 };
 
 export const logout = () => {
-  localStorage.removeItem('token');
-  localStorage.removeItem('user');
+  useAuthStore.getState().clear();
 };

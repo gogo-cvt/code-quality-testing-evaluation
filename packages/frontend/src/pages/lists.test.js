@@ -19,7 +19,7 @@ const headings = () => screen.queryAllByRole('heading', { level: 3 }).map((headi
 function renderProducts() {
   getProducts.mockResolvedValue(products);
   return render(
-    <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <MemoryRouter future={{ v7_relativeSplatPath: true, v7_startTransition: true }}>
       <ProductList />
     </MemoryRouter>
   );
@@ -77,9 +77,9 @@ describe('user list', () => {
   beforeEach(() => {
     const date = (days) => new Date(Date.now() - days * 86400000).toISOString();
     getUsers.mockResolvedValue([
-      { id: 1, firstname: 'Alice', lastname: 'Smith', username: 'zoe', created_at: date(1) },
-      { id: 2, firstname: 'Bob', lastname: 'Brown', username: 'alice', created_at: date(14) },
-      { id: 3, firstname: 'Zoe', lastname: 'Black', username: 'bob', created_at: date(60) }
+      { created_at: date(1), firstname: 'Alice', id: 1, lastname: 'Smith', username: 'zoe' },
+      { created_at: date(14), firstname: 'Bob', id: 2, lastname: 'Brown', username: 'alice' },
+      { created_at: date(60), firstname: 'Zoe', id: 3, lastname: 'Black', username: 'bob' }
     ]);
   });
 

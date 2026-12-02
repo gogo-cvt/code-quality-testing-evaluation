@@ -8,16 +8,18 @@ import { useAuth } from './useAuth';
 
 jest.mock('axios');
 
-function CurrentPath() {
-  return <p data-testid="current-path">{useLocation().pathname}</p>;
-}
+// React Testing Library supplies the wrapper children.
+// eslint-disable-next-line react/prop-types
 function AuthWrapper({ children }) {
   return (
-    <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <MemoryRouter future={{ v7_relativeSplatPath: true, v7_startTransition: true }}>
       {children}
       <CurrentPath />
     </MemoryRouter>
   );
+}
+function CurrentPath() {
+  return <p data-testid="current-path">{useLocation().pathname}</p>;
 }
 
 describe('authentication hook', () => {
@@ -33,6 +35,14 @@ describe('authentication hook', () => {
   test.each(['none', 'token', 'user'])('does not authenticate an incomplete session: %s', (part) => {
     if (part === 'token') localStorage.setItem('token', 'token');
     if (part === 'user') localStorage.setItem('user', '{}');
+    const { result } = renderHook(useAuth, { wrapper: AuthWrapper });
+    expect(result.current.user).toBeNull();
+    expect(result.current.loading).toBe(false);
+  });
+
+  test('ignores a malformed stored user', () => {
+    localStorage.setItem('token', 'token');
+    localStorage.setItem('user', '{bad json');
     const { result } = renderHook(useAuth, { wrapper: AuthWrapper });
     expect(result.current.user).toBeNull();
     expect(result.current.loading).toBe(false);
@@ -77,13 +87,13 @@ describe('API hook', () => {
     const { result } = renderHook(useApi);
     let request;
     act(() => {
-      request = result.current.request({ url: '/items', headers: { 'X-Trace': 'trace' } });
+      request = result.current.request({ headers: { 'X-Trace': 'trace' }, url: '/items' });
     });
     expect(result.current.loading).toBe(true);
     expect(result.current.error).toBeNull();
     expect(axios).toHaveBeenCalledWith({
-      url: '/items',
-      headers: { 'X-Trace': 'trace', Authorization: 'Bearer token' }
+      headers: { Authorization: 'Bearer token', 'X-Trace': 'trace' },
+      url: '/items'
     });
     await act(async () => {
       resolve({ data: { success: true } });
@@ -105,9 +115,9 @@ describe('API hook', () => {
     });
     expect(axios).toHaveBeenCalledWith(
       expect.objectContaining({
+        headers: { Authorization: undefined },
         method: verb,
-        url: '/items',
-        headers: { Authorization: undefined }
+        url: '/items'
       })
     );
     if (verb === 'POST' || verb === 'PUT') expect(axios.mock.calls[0][0].data).toEqual({ name: 'Mouse' });

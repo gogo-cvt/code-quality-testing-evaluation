@@ -9,8 +9,8 @@ test('posts credentials and stores the login session', async () => {
   axios.post.mockResolvedValue({ data });
   await expect(loginUser('alice', 'Secret123')).resolves.toEqual(data);
   expect(axios.post).toHaveBeenCalledWith('http://localhost:3001/api/auth/login', {
-    username: 'alice',
-    password: 'Secret123'
+    password: 'Secret123',
+    username: 'alice'
   });
   expect(localStorage.getItem('token')).toBe('token');
   expect(JSON.parse(localStorage.getItem('user'))).toEqual(data.user);
@@ -23,7 +23,7 @@ test('forwards a login API error without saving a token', async () => {
 });
 
 test('registers a user and stores the returned token', async () => {
-  const user = { username: 'alice', password: 'Secret123', firstname: 'Alice', lastname: 'Smith' };
+  const user = { firstname: 'Alice', lastname: 'Smith', password: 'Secret123', username: 'alice' };
   axios.post.mockResolvedValue({ data: { token: 'registration-token' } });
   await expect(registerUser(user)).resolves.toEqual({ token: 'registration-token' });
   expect(axios.post).toHaveBeenCalledWith('http://localhost:3001/api/auth/register', user);
@@ -58,9 +58,9 @@ test('computes product price comparisons, including equal prices', async () => {
     }
   });
   await expect(getProducts()).resolves.toEqual([
-    { id: 1, price: 20, isCheapest: false, moreExpensiveCount: 0 },
-    { id: 2, price: 10, isCheapest: true, moreExpensiveCount: 1 },
-    { id: 3, price: 10, isCheapest: true, moreExpensiveCount: 1 }
+    { id: 1, isCheapest: false, moreExpensiveCount: 0, price: 20 },
+    { id: 2, isCheapest: true, moreExpensiveCount: 1, price: 10 },
+    { id: 3, isCheapest: true, moreExpensiveCount: 1, price: 10 }
   ]);
   expect(axios.get).toHaveBeenCalledWith('http://localhost:3001/api/products', {
     headers: { Authorization: 'Bearer token' }
@@ -98,4 +98,8 @@ test('clears authentication on logout', () => {
   expect(localStorage.getItem('user')).toBeNull();
 });
 
-test.todo('preserves network errors when a login failure has no response object');
+test('preserves network errors when a login failure has no response object', async () => {
+  const error = new Error('Offline');
+  axios.post.mockRejectedValueOnce(error);
+  await expect(loginUser('alice', 'password')).rejects.toBe(error);
+});

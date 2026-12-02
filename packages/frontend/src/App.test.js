@@ -15,7 +15,7 @@ test('runs the login, authenticated navigation and logout flow with mocked HTTP 
   axios.post.mockResolvedValue({
     data: {
       token: 'token',
-      user: { id: 1, firstname: 'Alice', lastname: 'Smith', username: 'alice' }
+      user: { firstname: 'Alice', id: 1, lastname: 'Smith', username: 'alice' }
     }
   });
   render(<App />);
@@ -26,8 +26,8 @@ test('runs the login, authenticated navigation and logout flow with mocked HTTP 
   expect(screen.getByRole('navigation')).toBeInTheDocument();
   expect(localStorage.getItem('token')).toBe('token');
   expect(axios.post).toHaveBeenCalledWith('http://localhost:3001/api/auth/login', {
-    username: 'alice',
-    password: 'Secret123'
+    password: 'Secret123',
+    username: 'alice'
   });
   fireEvent.click(screen.getByRole('button', { name: 'Logout' }));
   expect(await screen.findByRole('heading', { name: 'Login' })).toBeInTheDocument();

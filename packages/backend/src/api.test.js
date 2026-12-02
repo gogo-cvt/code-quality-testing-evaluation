@@ -2,6 +2,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const request = require('supertest');
 
+const { jwtSecret } = require('./config');
 const db = require('./db/database');
 const app = require('./server');
 
@@ -26,23 +27,23 @@ beforeAll(async () => {
 beforeEach(async () => {
   await run('DELETE FROM products');
   await run('DELETE FROM users');
-  token = jwt.sign({ id: 1 }, 'your-super-secret-key-that-should-not-be-hardcoded', { expiresIn: 60 });
+  token = jwt.sign({ id: 1 }, jwtSecret, { expiresIn: 60 });
 });
 afterEach(() => jest.restoreAllMocks());
 afterAll(() => db.closeConnection());
 
 test('registers, hashes passwords, logs in and lists only public user data', async () => {
-  const user = { firstname: 'Alice', lastname: 'Smith', username: 'alice', password: 'Secret123' };
+  const user = { firstname: 'Alice', lastname: 'Smith', password: 'Secret123', username: 'alice' };
   const registration = await request(app).post('/api/auth/register').send(user).expect(201);
   expect(registration.body).toEqual({ auth: true, token: expect.any(String) });
-  const stored = (await all('SELECT * FROM users WHERE username = ?', ['alice']))[0];
+  const [stored] = await all('SELECT * FROM users WHERE username = ?', ['alice']);
   expect(stored.password).not.toBe(user.password);
   expect(bcrypt.compareSync(user.password, stored.password)).toBe(true);
   const login = await request(app)
     .post('/api/auth/login')
-    .send({ username: 'alice', password: user.password })
+    .send({ password: user.password, username: 'alice' })
     .expect(200);
-  expect(login.body.user).toMatchObject({ username: 'alice', firstname: 'Alice', lastname: 'Smith' });
+  expect(login.body.user).toMatchObject({ firstname: 'Alice', lastname: 'Smith', username: 'alice' });
   expect(login.body.user).not.toHaveProperty('password');
   const list = await request(app).get('/api/auth/users').set('Authorization', `Bearer ${login.body.token}`).expect(200);
   expect(list.body).toHaveLength(1);
@@ -51,18 +52,18 @@ test('registers, hashes passwords, logs in and lists only public user data', asy
 });
 
 test('rejects an unknown user and a wrong password', async () => {
-  await request(app).post('/api/auth/login').send({ username: 'unknown', password: 'wrong' }).expect(404);
-  await request(app).post('/api/auth/register').send({ username: 'alice', password: 'Secret123' }).expect(201);
+  await request(app).post('/api/auth/login').send({ password: 'wrong', username: 'unknown' }).expect(404);
+  await request(app).post('/api/auth/register').send({ password: 'Secret123', username: 'alice' }).expect(201);
   const response = await request(app)
     .post('/api/auth/login')
-    .send({ username: 'alice', password: 'wrong' })
+    .send({ password: 'wrong', username: 'alice' })
     .expect(401);
   expect(response.body).toEqual({ auth: false, token: null });
 });
 
 test('reports a duplicate registration', async () => {
   const log = jest.spyOn(console, 'error').mockImplementation(() => {});
-  const user = { username: 'alice', password: 'Secret123' };
+  const user = { password: 'Secret123', username: 'alice' };
   await request(app).post('/api/auth/register').send(user).expect(201);
   const response = await request(app).post('/api/auth/register').send(user).expect(500);
   expect(response.body.error).toBe('Error creating user');
@@ -92,17 +93,18 @@ test('creates, reads and updates products with real SQLite queries', async () =>
   expect(created.body).toMatchObject({ ...product, id: expect.any(Number) });
   const id = created.body.id;
   const list = await request(app).get('/api/products').set('Authorization', auth).expect(200);
-  expect(list.body.data).toEqual([expect.objectContaining({ ...product, cheaperCount: 1, avgPrice: 25 })]);
+  expect(list.body.data).toEqual([expect.objectContaining({ ...product, avgPrice: 25, cheaperCount: 1 })]);
   const detail = await request(app).get(`/api/products/${id}`).set('Authorization', auth).expect(200);
   expect(detail.body.data).toMatchObject(product);
   await request(app).patch(`/api/products/${id}/stock`).set('Authorization', auth).send({ stock: 8 }).expect(200);
-  expect((await all('SELECT stock FROM products WHERE id = ?', [id]))[0].stock).toBe(8);
+  const [updated] = await all('SELECT stock FROM products WHERE id = ?', [id]);
+  expect(updated.stock).toBe(8);
   await request(app).patch('/api/products/999999/stock').set('Authorization', auth).send({ stock: 8 }).expect(404);
 });
 
 test('returns an empty product list', async () => {
   const response = await request(app).get('/api/products').set('Authorization', `Bearer ${token}`).expect(200);
-  expect(response.body).toEqual({ message: 'success', data: [] });
+  expect(response.body).toEqual({ data: [], message: 'success' });
 });
 
 test('finds similar usernames through the authenticated endpoint', async () => {
@@ -112,7 +114,7 @@ test('finds similar usernames through the authenticated endpoint', async () => {
     .get('/api/auth/similar-usernames')
     .set('Authorization', `Bearer ${token}`)
     .expect(200);
-  expect(response.body).toEqual({ similar: [{ user1: 'alice', user2: 'alixe', distance: 1 }], totalComparisons: 1 });
+  expect(response.body).toEqual({ similar: [{ distance: 1, user1: 'alice', user2: 'alixe' }], totalComparisons: 1 });
 });
 
 test('returns CORS headers and handles unknown paths', async () => {

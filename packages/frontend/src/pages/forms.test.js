@@ -9,23 +9,23 @@ import Register from './Register';
 
 jest.mock('../services/api');
 
-function renderForm(component) {
-  return render(
-    <MemoryRouter initialEntries={['/form']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-      <Routes>
-        <Route path="/form" element={component} />
-        <Route path="/products" element={<h1>Products destination</h1>} />
-        <Route path="/login" element={<h1>Login destination</h1>} />
-        <Route path="/register" element={<h1>Register destination</h1>} />
-      </Routes>
-    </MemoryRouter>
-  );
-}
-
 function fill(fields) {
   Object.entries(fields).forEach(([placeholder, value]) => {
     fireEvent.change(screen.getByPlaceholderText(placeholder), { target: { value } });
   });
+}
+
+function renderForm(component) {
+  return render(
+    <MemoryRouter future={{ v7_relativeSplatPath: true, v7_startTransition: true }} initialEntries={['/form']}>
+      <Routes>
+        <Route element={component} path="/form" />
+        <Route element={<h1>Products destination</h1>} path="/products" />
+        <Route element={<h1>Login destination</h1>} path="/login" />
+        <Route element={<h1>Register destination</h1>} path="/register" />
+      </Routes>
+    </MemoryRouter>
+  );
 }
 
 describe('login form', () => {
@@ -33,7 +33,7 @@ describe('login form', () => {
     loginUser.mockResolvedValue({ token: 'token' });
     const onLogin = jest.fn();
     renderForm(<Login onLogin={onLogin} />);
-    fill({ Username: 'alice', Password: 'Secret123' });
+    fill({ Password: 'Secret123', Username: 'alice' });
     fireEvent.click(screen.getByRole('button', { name: 'Login' }));
     expect(await screen.findByRole('heading', { name: 'Products destination' })).toBeInTheDocument();
     expect(loginUser).toHaveBeenCalledWith('alice', 'Secret123');
@@ -63,14 +63,14 @@ describe('registration form', () => {
   test('submits all user fields and navigates on success', async () => {
     registerUser.mockResolvedValue({ token: 'token' });
     renderForm(<Register />);
-    fill({ 'First Name': 'Alice', 'Last Name': 'Smith', Username: 'alice', Password: 'Secret123' });
+    fill({ 'First Name': 'Alice', 'Last Name': 'Smith', Password: 'Secret123', Username: 'alice' });
     fireEvent.click(screen.getByRole('button', { name: 'Register' }));
     expect(await screen.findByRole('heading', { name: 'Products destination' })).toBeInTheDocument();
     expect(registerUser).toHaveBeenCalledWith({
       firstname: 'Alice',
       lastname: 'Smith',
-      username: 'alice',
-      password: 'Secret123'
+      password: 'Secret123',
+      username: 'alice'
     });
   });
 
@@ -95,7 +95,7 @@ describe('registration form', () => {
 describe('product form', () => {
   test.each(['Product Name', 'Price', 'Stock'])('rejects a missing %s', async (missing) => {
     renderForm(<AddProduct />);
-    const fields = { 'Product Name': 'Keyboard', Price: '49', Stock: '3' };
+    const fields = { Price: '49', 'Product Name': 'Keyboard', Stock: '3' };
     delete fields[missing];
     fill(fields);
     fireEvent.click(screen.getByRole('button', { name: 'Add Product' }));
@@ -106,7 +106,7 @@ describe('product form', () => {
   test('submits a product with zero stock', async () => {
     createProduct.mockResolvedValue({ id: 1 });
     renderForm(<AddProduct />);
-    fill({ 'Product Name': 'Keyboard', Price: '49', Stock: '0' });
+    fill({ Price: '49', 'Product Name': 'Keyboard', Stock: '0' });
     fireEvent.click(screen.getByRole('button', { name: 'Add Product' }));
     expect(await screen.findByRole('heading', { name: 'Products destination' })).toBeInTheDocument();
     expect(createProduct).toHaveBeenCalledWith({ name: 'Keyboard', price: '49', stock: '0' });
@@ -119,7 +119,7 @@ describe('product form', () => {
     const log = jest.spyOn(console, 'error').mockImplementation(() => {});
     createProduct.mockRejectedValue(error);
     renderForm(<AddProduct />);
-    fill({ 'Product Name': 'Keyboard', Price: '49', Stock: '3' });
+    fill({ Price: '49', 'Product Name': 'Keyboard', Stock: '3' });
     fireEvent.click(screen.getByRole('button', { name: 'Add Product' }));
     expect(await screen.findByText(message)).toBeInTheDocument();
     expect(log).toHaveBeenCalledWith('Error creating product:', error);

@@ -22,7 +22,7 @@ describe('navigation', () => {
     jest.spyOn(Math, 'random').mockReturnValue(0);
     localStorage.setItem('user', JSON.stringify({ firstname: 'Alice' }));
     render(
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <MemoryRouter future={{ v7_relativeSplatPath: true, v7_startTransition: true }}>
         <Navigation onLogout={jest.fn()} />
       </MemoryRouter>
     );
@@ -35,10 +35,10 @@ describe('navigation', () => {
     localStorage.setItem('token', 'token');
     const onLogout = jest.fn();
     render(
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <MemoryRouter future={{ v7_relativeSplatPath: true, v7_startTransition: true }}>
         <Routes>
-          <Route path="/" element={<Navigation onLogout={onLogout} />} />
-          <Route path="/login" element={<h1>Login destination</h1>} />
+          <Route element={<Navigation onLogout={onLogout} />} path="/" />
+          <Route element={<h1>Login destination</h1>} path="/login" />
         </Routes>
       </MemoryRouter>
     );
@@ -64,7 +64,6 @@ describe('error boundary', () => {
 
   test('catches render failures and offers a page reload', () => {
     const errorLog = jest.spyOn(console, 'error').mockImplementation(() => {});
-    const caughtLog = jest.spyOn(console, 'log').mockImplementation(() => {});
     const originalLocation = window.location;
     const reload = jest.fn();
     Object.defineProperty(window, 'location', { configurable: true, value: { reload } });
@@ -78,9 +77,10 @@ describe('error boundary', () => {
         </ErrorBoundary>
       );
       expect(screen.getByRole('heading', { name: 'Something went wrong!' })).toBeInTheDocument();
-      expect(screen.getByText('Error: Render failed')).toBeInTheDocument();
+      expect(screen.queryByText('Error: Render failed')).not.toBeInTheDocument();
+      expect(screen.getByRole('alert')).toHaveTextContent('Reload the page');
       expect(errorLog).toHaveBeenCalled();
-      expect(caughtLog).toHaveBeenCalledWith('Error caught:', expect.any(Error), expect.any(Object));
+      expect(errorLog).toHaveBeenCalledWith('React render failed:', expect.any(Error), expect.any(Object));
       fireEvent.click(screen.getByRole('button', { name: 'Reload Page' }));
       expect(reload).toHaveBeenCalledTimes(1);
     } finally {

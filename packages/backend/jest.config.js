@@ -1,14 +1,15 @@
 module.exports = {
-  testEnvironment: 'node',
   clearMocks: true,
   collectCoverageFrom: ['src/**/*.js'],
   coverageReporters: ['text', 'lcov'],
   coverageThreshold: {
     global: {
-      statements: 80,
       branches: 60,
       functions: 70,
-      lines: 80
+      lines: 80,
+      statements: 80
     }
-  }
+  },
+  setupFiles: ['<rootDir>/jest.env.cjs'],
+  testEnvironment: 'node'
 };

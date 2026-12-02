@@ -126,12 +126,12 @@ Remember to make Prettier and ESLint work together!
 
 ### 2. Code Quality Enhancements
 
-- [ ] Implement TypeScript
-- [ ] Add ESLint plugins for TypeScript
-- [ ] Add proper error boundaries in React
-- [ ] Implement proper state management (Redux Toolkit or Zustand)
-- [ ] Add a proper logging system
-- [ ] Implement proper environment variable handling
+- [x] Implement TypeScript incrementally in the React frontend
+- [x] Add ESLint plugins for TypeScript
+- [x] Add a React error boundary around the application
+- [x] Manage the frontend session with Zustand
+- [x] Add structured backend logging
+- [x] Validate backend environment variables and configure the frontend API URL
 
 ### 3. Additional Features
 
@@ -142,6 +142,10 @@ Remember to make Prettier and ESLint work together!
 - [ ] Add user roles (admin/user)
 
 ## Project Setup
+
+Copy `packages/backend/env.example` to `packages/backend/.env` and set `JWT_SECRET` to a random secret before starting the backend. `PORT` defaults to `3001`. Set `LOG_LEVEL=error` to hide informational JSON logs. The frontend template is in `packages/frontend/env.example`. For a different API address, set `REACT_APP_API_URL` in `packages/frontend/.env` before starting or building the frontend.
+
+TypeScript is enabled for the React app shell, login, navigation, error boundary and session store. Existing JavaScript files still build and lint. Run `npm run typecheck` to check the TypeScript files.
 
 ```bash
 # Install dependencies
@@ -178,7 +182,7 @@ npm run lighthouse
 - `npm test` runs both packages once.
 - `npm run test:coverage` checks each package against the thresholds above. Configuring these thresholds does not mean the required coverage has been reached.
 - Reports are generated in `packages/backend/coverage/` and `packages/frontend/coverage/`. Open `lcov-report/index.html` for the HTML report.
-- Coverage includes all JavaScript source files, even untested ones; the frontend bootstrap file `src/index.js` and the test setup file `src/setupTests.js` are excluded.
+- Coverage includes JavaScript and TypeScript source files, even untested ones; the frontend bootstrap file `src/index.js` and the test setup file `src/setupTests.js` are excluded.
 - To run one package only: `npm test --workspace=backend` or `npm test --workspace=frontend`.
 - Before each commit, Husky runs `lint-staged`: ESLint and Prettier run on staged JavaScript files, followed by Jest tests related to changed source files. Staged JSON and Markdown files are formatted with Prettier.
 - Before each push, Husky runs `npm run test:coverage` for both packages and enforces the configured coverage thresholds.
@@ -193,15 +197,15 @@ npm run lighthouse
 - Database initialization now waits for table creation and sample-data insertion before reporting that the connection is ready. Tests reproduce the premature initialization bug and verify the fix.
 - Product validation now accepts zero stock and marks negative stock as invalid; regression tests cover both cases.
 
-### Verified coverage (2026-10-12)
+### Verified coverage (2026-12-02)
 
-`npm run test:coverage` passes: 13 suites, 153 passing tests. Six additional cases are listed as `todo` and are not executed or counted as passing tests.
+`npm run test:coverage` passes: 14 suites, 158 passing tests. Five additional cases are listed as `todo` and are not executed or counted as passing tests.
 
 | Package  | Statements | Branches | Functions | Lines  |
 | -------- | ---------- | -------- | --------- | ------ |
 | Minimum  | 80%        | 60%      | 70%       | 80%    |
-| Backend  | 91.92%     | 89.06%   | 95.83%    | 91.53% |
-| Frontend | 98.61%     | 95.34%   | 100%      | 98.48% |
+| Backend  | 93.35%     | 89.87%   | 96.15%    | 93.06% |
+| Frontend | 98.40%     | 95.67%   | 100%      | 98.24% |
 
 ### Known application issues
 
@@ -209,7 +213,6 @@ These cases are listed as `test.todo`, so Jest reports them separately. They are
 
 - The product form accepts negative prices and stock.
 - The user list's month filter excludes users registered this week.
-- The login API wrapper replaces network errors with a TypeError when there is no HTTP response.
 - Date formatting does not detect invalid date strings.
 - Name formatting returns no fallback for whitespace-only names.
 - Reading a missing product returns success instead of HTTP 404.
