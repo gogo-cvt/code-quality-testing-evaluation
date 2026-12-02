@@ -1,19 +1,23 @@
-import React from 'react';
-import { renderHook, act, screen } from '@testing-library/react';
-import { MemoryRouter, useLocation } from 'react-router-dom';
+import { act, renderHook, screen } from '@testing-library/react';
 import axios from 'axios';
+import React from 'react';
+import { MemoryRouter, useLocation } from 'react-router-dom';
+
 import { useApi } from './useApi';
 import { useAuth } from './useAuth';
 
 jest.mock('axios');
 
+function AuthWrapper({ children }) {
+  return (
+    <MemoryRouter future={{ v7_relativeSplatPath: true, v7_startTransition: true }}>
+      {children}
+      <CurrentPath />
+    </MemoryRouter>
+  );
+}
 function CurrentPath() {
   return <p data-testid="current-path">{useLocation().pathname}</p>;
-}
-function AuthWrapper({ children }) {
-  return <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-    {children}<CurrentPath />
-  </MemoryRouter>;
 }
 
 describe('authentication hook', () => {
@@ -26,7 +30,7 @@ describe('authentication hook', () => {
     expect(result.current.loading).toBe(false);
   });
 
-  test.each(['none', 'token', 'user'])('does not authenticate an incomplete session: %s', part => {
+  test.each(['none', 'token', 'user'])('does not authenticate an incomplete session: %s', (part) => {
     if (part === 'token') localStorage.setItem('token', 'token');
     if (part === 'user') localStorage.setItem('user', '{}');
     const { result } = renderHook(useAuth, { wrapper: AuthWrapper });
@@ -51,7 +55,9 @@ describe('authentication hook', () => {
   test('reports unavailable local storage', () => {
     const error = new Error('Storage unavailable');
     const log = jest.spyOn(console, 'error').mockImplementation(() => {});
-    jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw error; });
+    jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw error;
+    });
     const { result } = renderHook(useAuth, { wrapper: AuthWrapper });
     act(() => result.current.login('token', { id: 1 }));
     expect(result.current.user).toBeNull();
@@ -63,14 +69,21 @@ describe('API hook', () => {
   test('tracks pending requests and preserves custom headers with authentication', async () => {
     localStorage.setItem('token', 'token');
     let resolve;
-    axios.mockReturnValue(new Promise(done => { resolve = done; }));
+    axios.mockReturnValue(
+      new Promise((done) => {
+        resolve = done;
+      })
+    );
     const { result } = renderHook(useApi);
     let request;
-    act(() => { request = result.current.request({ url: '/items', headers: { 'X-Trace': 'trace' } }); });
+    act(() => {
+      request = result.current.request({ headers: { 'X-Trace': 'trace' }, url: '/items' });
+    });
     expect(result.current.loading).toBe(true);
     expect(result.current.error).toBeNull();
     expect(axios).toHaveBeenCalledWith({
-      url: '/items', headers: { 'X-Trace': 'trace', Authorization: 'Bearer token' }
+      headers: { Authorization: 'Bearer token', 'X-Trace': 'trace' },
+      url: '/items'
     });
     await act(async () => {
       resolve({ data: { success: true } });
@@ -79,19 +92,27 @@ describe('API hook', () => {
     expect(result.current.loading).toBe(false);
   });
 
-  test.each([['get', 'GET'], ['post', 'POST'], ['put', 'PUT'], ['delete', 'DELETE']])
-    ('supports %s without a token', async (method, verb) => {
-      axios.mockResolvedValue({ data: 'result' });
-      const { result } = renderHook(useApi);
-      await act(async () => {
-        expect(await result.current[method]('/items', { name: 'Mouse' })).toBe('result');
-      });
-      expect(axios).toHaveBeenCalledWith(expect.objectContaining({
-        method: verb, url: '/items', headers: { Authorization: undefined }
-      }));
-      if (verb === 'POST' || verb === 'PUT') expect(axios.mock.calls[0][0].data).toEqual({ name: 'Mouse' });
-      expect(result.current.loading).toBe(false);
+  test.each([
+    ['get', 'GET'],
+    ['post', 'POST'],
+    ['put', 'PUT'],
+    ['delete', 'DELETE']
+  ])('supports %s without a token', async (method, verb) => {
+    axios.mockResolvedValue({ data: 'result' });
+    const { result } = renderHook(useApi);
+    await act(async () => {
+      expect(await result.current[method]('/items', { name: 'Mouse' })).toBe('result');
     });
+    expect(axios).toHaveBeenCalledWith(
+      expect.objectContaining({
+        headers: { Authorization: undefined },
+        method: verb,
+        url: '/items'
+      })
+    );
+    if (verb === 'POST' || verb === 'PUT') expect(axios.mock.calls[0][0].data).toEqual({ name: 'Mouse' });
+    expect(result.current.loading).toBe(false);
+  });
 
   test.each([
     [{ response: { data: { error: 'Access denied' } } }, 'Access denied'],
@@ -100,11 +121,15 @@ describe('API hook', () => {
   ])('sets an error and stops loading on failure: %s', async (error, message) => {
     axios.mockRejectedValue(error);
     const { result } = renderHook(useApi);
-    await act(async () => { await expect(result.current.get('/items')).rejects.toBe(error); });
+    await act(async () => {
+      await expect(result.current.get('/items')).rejects.toBe(error);
+    });
     expect(result.current.error).toBe(message);
     expect(result.current.loading).toBe(false);
     axios.mockResolvedValue({ data: [] });
-    await act(async () => { await result.current.get('/items'); });
+    await act(async () => {
+      await result.current.get('/items');
+    });
     expect(result.current.error).toBeNull();
   });
 });

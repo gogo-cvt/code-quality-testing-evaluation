@@ -1,9 +1,10 @@
+import { fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+
+import { getProducts, getUsers } from '../services/api';
 import ProductList from './ProductList';
 import UserList from './UserList';
-import { getProducts, getUsers } from '../services/api';
 
 jest.mock('../services/api');
 
@@ -13,12 +14,12 @@ const products = [
   { id: 3, name: 'Laptop', price: 100, stock: 10 }
 ];
 
-const headings = () => screen.queryAllByRole('heading', { level: 3 }).map(heading => heading.textContent);
+const headings = () => screen.queryAllByRole('heading', { level: 3 }).map((heading) => heading.textContent);
 
 function renderProducts() {
   getProducts.mockResolvedValue(products);
   return render(
-    <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <MemoryRouter future={{ v7_relativeSplatPath: true, v7_startTransition: true }}>
       <ProductList />
     </MemoryRouter>
   );
@@ -45,8 +46,12 @@ describe('product list', () => {
   });
 
   test.each([
-    [0, 'low', 'Keyboard'], [0, 'medium', 'Headphones'], [0, 'high', 'Laptop'],
-    [1, 'out', 'Keyboard'], [1, 'low', 'Headphones'], [1, 'available', 'Laptop']
+    [0, 'low', 'Keyboard'],
+    [0, 'medium', 'Headphones'],
+    [0, 'high', 'Laptop'],
+    [1, 'out', 'Keyboard'],
+    [1, 'low', 'Headphones'],
+    [1, 'available', 'Laptop']
   ])('filters by control %s and value %s', async (control, value, name) => {
     renderProducts();
     await screen.findByRole('heading', { name: 'Keyboard' });
@@ -58,7 +63,11 @@ describe('product list', () => {
     const error = new Error('Unavailable');
     const log = jest.spyOn(console, 'error').mockImplementation(() => {});
     getProducts.mockRejectedValue(error);
-    render(<MemoryRouter><ProductList /></MemoryRouter>);
+    render(
+      <MemoryRouter>
+        <ProductList />
+      </MemoryRouter>
+    );
     expect(await screen.findByText('Failed to load products')).toBeInTheDocument();
     expect(log).toHaveBeenCalledWith(error);
   });
@@ -66,11 +75,11 @@ describe('product list', () => {
 
 describe('user list', () => {
   beforeEach(() => {
-    const date = days => new Date(Date.now() - days * 86400000).toISOString();
+    const date = (days) => new Date(Date.now() - days * 86400000).toISOString();
     getUsers.mockResolvedValue([
-      { id: 1, firstname: 'Alice', lastname: 'Smith', username: 'zoe', created_at: date(1) },
-      { id: 2, firstname: 'Bob', lastname: 'Brown', username: 'alice', created_at: date(14) },
-      { id: 3, firstname: 'Zoe', lastname: 'Black', username: 'bob', created_at: date(60) }
+      { created_at: date(1), firstname: 'Alice', id: 1, lastname: 'Smith', username: 'zoe' },
+      { created_at: date(14), firstname: 'Bob', id: 2, lastname: 'Brown', username: 'alice' },
+      { created_at: date(60), firstname: 'Zoe', id: 3, lastname: 'Black', username: 'bob' }
     ]);
   });
 
@@ -106,7 +115,10 @@ describe('user list', () => {
     expect(screen.getByText('No users found matching your criteria')).toBeInTheDocument();
   });
 
-  test.each([['week', 'Alice Smith'], ['older', 'Zoe Black']])('filters join dates: %s', async (value, name) => {
+  test.each([
+    ['week', 'Alice Smith'],
+    ['older', 'Zoe Black']
+  ])('filters join dates: %s', async (value, name) => {
     render(<UserList />);
     await screen.findByRole('heading', { name: 'Alice Smith' });
     fireEvent.change(screen.getAllByRole('combobox')[0], { target: { value } });

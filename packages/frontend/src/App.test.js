@@ -1,6 +1,7 @@
-import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import axios from 'axios';
+import React from 'react';
+
 import App from './App';
 
 jest.mock('axios');
@@ -11,9 +12,12 @@ beforeEach(() => {
 });
 
 test('runs the login, authenticated navigation and logout flow with mocked HTTP calls', async () => {
-  axios.post.mockResolvedValue({ data: {
-    token: 'token', user: { id: 1, firstname: 'Alice', lastname: 'Smith', username: 'alice' }
-  } });
+  axios.post.mockResolvedValue({
+    data: {
+      token: 'token',
+      user: { firstname: 'Alice', id: 1, lastname: 'Smith', username: 'alice' }
+    }
+  });
   render(<App />);
   fireEvent.change(await screen.findByPlaceholderText('Username'), { target: { value: 'alice' } });
   fireEvent.change(screen.getByPlaceholderText('Password'), { target: { value: 'Secret123' } });
@@ -22,7 +26,8 @@ test('runs the login, authenticated navigation and logout flow with mocked HTTP 
   expect(screen.getByRole('navigation')).toBeInTheDocument();
   expect(localStorage.getItem('token')).toBe('token');
   expect(axios.post).toHaveBeenCalledWith('http://localhost:3001/api/auth/login', {
-    username: 'alice', password: 'Secret123'
+    password: 'Secret123',
+    username: 'alice'
   });
   fireEvent.click(screen.getByRole('button', { name: 'Logout' }));
   expect(await screen.findByRole('heading', { name: 'Login' })).toBeInTheDocument();

@@ -1,19 +1,25 @@
-const app = require('./server');
 const db = require('./db/database');
-jest.mock('./db/database', () => ({ connect: jest.fn(), closeConnection: jest.fn() }));
+const app = require('./server');
+jest.mock('./db/database', () => ({ closeConnection: jest.fn(), connect: jest.fn() }));
 
 let server;
 let listeners;
 let exit;
 beforeEach(() => {
-  server = { on: jest.fn(), close: jest.fn(callback => callback()) };
+  server = { close: jest.fn((callback) => callback()), on: jest.fn() };
   listeners = {};
-  jest.spyOn(process, 'on').mockImplementation((event, callback) => { listeners[event] = callback; return process; });
+  jest.spyOn(process, 'on').mockImplementation((event, callback) => {
+    listeners[event] = callback;
+    return process;
+  });
   exit = jest.spyOn(process, 'exit').mockImplementation(() => {});
   jest.spyOn(console, 'log').mockImplementation(() => {});
   jest.spyOn(console, 'info').mockImplementation(() => {});
   jest.spyOn(console, 'error').mockImplementation(() => {});
-  jest.spyOn(app, 'listen').mockImplementation((port, callback) => { callback(); return server; });
+  jest.spyOn(app, 'listen').mockImplementation((port, callback) => {
+    callback();
+    return server;
+  });
   db.connect.mockResolvedValue({});
   db.closeConnection.mockResolvedValue();
 });
@@ -45,7 +51,7 @@ test('handles a server listening error', async () => {
   expect(exit).toHaveBeenCalledWith(1);
 });
 
-test.each([false, true])('closes the HTTP server and database on SIGTERM: failure=%s', async failure => {
+test.each([false, true])('closes the HTTP server and database on SIGTERM: failure=%s', async (failure) => {
   if (failure) db.closeConnection.mockRejectedValue(new Error('Cannot close database'));
   await app.startServer();
   listeners.SIGTERM();

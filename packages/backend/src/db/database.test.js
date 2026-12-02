@@ -1,15 +1,18 @@
 const bcrypt = require('bcryptjs');
+
 const db = require('./database');
 
-const all = (sql, params = []) => new Promise((resolve, reject) => {
-  db.getDb().all(sql, params, (error, rows) => error ? reject(error) : resolve(rows));
-});
-
-const run = (sql, params = []) => new Promise((resolve, reject) => {
-  db.getDb().run(sql, params, function (error) {
-    error ? reject(error) : resolve({ id: this.lastID, changes: this.changes });
+const all = (sql, params = []) =>
+  new Promise((resolve, reject) => {
+    db.getDb().all(sql, params, (error, rows) => (error ? reject(error) : resolve(rows)));
   });
-});
+
+const run = (sql, params = []) =>
+  new Promise((resolve, reject) => {
+    db.getDb().run(sql, params, function (error) {
+      error ? reject(error) : resolve({ changes: this.changes, id: this.lastID });
+    });
+  });
 
 beforeEach(async () => {
   jest.spyOn(console, 'log').mockImplementation(() => {});
@@ -27,16 +30,19 @@ test('waits until tables and sample data are ready', async () => {
   expect(users).toHaveLength(1);
   expect(users[0].username).toBe('admin');
   expect(bcrypt.compareSync('admin123', users[0].password)).toBe(true);
-  expect(products.map(product => product.name)).toEqual(['Laptop', 'Smartphone', 'Headphones']);
+  expect(products.map((product) => product.name)).toEqual(['Laptop', 'Smartphone', 'Headphones']);
 });
 
 test('reuses the connection and supports insert, read, update and delete', async () => {
   expect(await db.connect(':memory:')).toBe(db.getDb());
   const created = await run('INSERT INTO products (name, price, stock) VALUES (?, ?, ?)', ['Mouse', 25, 0]);
-  expect(await all('SELECT name, price, stock FROM products WHERE id = ?', [created.id]))
-    .toEqual([{ name: 'Mouse', price: 25, stock: 0 }]);
-  expect((await run('UPDATE products SET stock = ? WHERE id = ?', [12, created.id])).changes).toBe(1);
-  expect((await all('SELECT stock FROM products WHERE id = ?', [created.id]))[0].stock).toBe(12);
+  expect(await all('SELECT name, price, stock FROM products WHERE id = ?', [created.id])).toEqual([
+    { name: 'Mouse', price: 25, stock: 0 }
+  ]);
+  const updated = await run('UPDATE products SET stock = ? WHERE id = ?', [12, created.id]);
+  expect(updated.changes).toBe(1);
+  const [product] = await all('SELECT stock FROM products WHERE id = ?', [created.id]);
+  expect(product.stock).toBe(12);
   await run('DELETE FROM products WHERE id = ?', [created.id]);
   expect(await all('SELECT * FROM products WHERE id = ?', [created.id])).toEqual([]);
 });

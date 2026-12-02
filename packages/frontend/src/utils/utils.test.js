@@ -1,32 +1,48 @@
-import { validateEmail, validatePassword, validateUser, validateProduct } from './validation';
-import { formatDate, formatPrice, formatStock, formatUserName, formatSearchTerm } from './formatting';
+import { formatDate, formatPrice, formatSearchTerm, formatStock, formatUserName } from './formatting';
+import { validateEmail, validatePassword, validateProduct, validateUser } from './validation';
 
 describe('validation', () => {
-  test.each([['alice@example.com', true], ['alice+tag@example.fr', true], ['invalid', false], ['', false]])
-    ('validates email %s', (value, expected) => expect(validateEmail(value)).toBe(expected));
+  test.each([
+    ['alice@example.com', true],
+    ['alice+tag@example.fr', true],
+    ['invalid', false],
+    ['', false]
+  ])('validates email %s', (value, expected) => expect(validateEmail(value)).toBe(expected));
 
   test('accepts a strong password and lists all failures for a weak one', () => {
-    expect(validatePassword('Secret123')).toEqual({ isValid: true, errors: [] });
-    expect(validatePassword('!')).toEqual({ isValid: false, errors: [
-      'Password must be at least 8 characters', 'Password must contain uppercase',
-      'Password must contain lowercase', 'Password must contain number'
-    ] });
+    expect(validatePassword('Secret123')).toEqual({ errors: [], isValid: true });
+    expect(validatePassword('!')).toEqual({
+      errors: [
+        'Password must be at least 8 characters',
+        'Password must contain uppercase',
+        'Password must contain lowercase',
+        'Password must contain number'
+      ],
+      isValid: false
+    });
   });
 
   test('validates a complete user and identifies missing fields', () => {
-    expect(validateUser({ firstname: 'Alice', lastname: 'Smith', username: 'alice', password: 'Secret123' }))
-      .toEqual({ isValid: true, errors: {} });
-    expect(validateUser({})).toEqual({ isValid: false, errors: {
-      firstname: 'First name is required', lastname: 'Last name is required',
-      username: 'Username is required', password: 'Password is required'
-    } });
-    const errors = validateUser({ firstname: 'Alice', lastname: 'Smith', username: 'ab', password: 'short' }).errors;
+    expect(validateUser({ firstname: 'Alice', lastname: 'Smith', password: 'Secret123', username: 'alice' })).toEqual({
+      errors: {},
+      isValid: true
+    });
+    expect(validateUser({})).toEqual({
+      errors: {
+        firstname: 'First name is required',
+        lastname: 'Last name is required',
+        password: 'Password is required',
+        username: 'Username is required'
+      },
+      isValid: false
+    });
+    const errors = validateUser({ firstname: 'Alice', lastname: 'Smith', password: 'short', username: 'ab' }).errors;
     expect(errors.username).toBe('Username too short');
     expect(errors.password).toContain('Password must contain number');
   });
 
   test('accepts a positive-priced product with available stock', () => {
-    expect(validateProduct({ name: 'Mouse', price: 25, stock: 3 })).toEqual({ valid: true, errors: {} });
+    expect(validateProduct({ name: 'Mouse', price: 25, stock: 3 })).toEqual({ errors: {}, valid: true });
   });
 
   test.each([
@@ -41,13 +57,14 @@ describe('validation', () => {
     expect(result.errors[field]).toEqual(error);
   });
 
-  test.each([0, '0'])('accepts zero stock: %s', stock => {
-    expect(validateProduct({ name: 'Mouse', price: 25, stock })).toEqual({ valid: true, errors: {} });
+  test.each([0, '0'])('accepts zero stock: %s', (stock) => {
+    expect(validateProduct({ name: 'Mouse', price: 25, stock })).toEqual({ errors: {}, valid: true });
   });
 
-  test.each([undefined, null, '', 'invalid'])('rejects missing or nonnumeric stock: %s', stock => {
+  test.each([undefined, null, '', 'invalid'])('rejects missing or nonnumeric stock: %s', (stock) => {
     expect(validateProduct({ name: 'Mouse', price: 25, stock })).toEqual({
-      valid: false, errors: { stock: ['Stock must be a number'] }
+      errors: { stock: ['Stock must be a number'] },
+      valid: false
     });
   });
 });
@@ -61,21 +78,37 @@ describe('formatting', () => {
     expect(log).toHaveBeenCalled();
   });
 
-  test.each([[1234.5, '$1,234.50'], ['12.3', '$12.30'], [0, '$0.00'], [null, '$0.00'], ['invalid', '$0.00']])
-    ('formats prices %s', (price, expected) => expect(formatPrice(price)).toBe(expected));
+  test.each([
+    [1234.5, '$1,234.50'],
+    ['12.3', '$12.30'],
+    [0, '$0.00'],
+    [null, '$0.00'],
+    ['invalid', '$0.00']
+  ])('formats prices %s', (price, expected) => expect(formatPrice(price)).toBe(expected));
 
   test('handles values that cannot be converted into prices', () => {
-    const value = { toString() { throw new Error('Cannot convert'); } };
+    const value = {
+      toString() {
+        throw new Error('Cannot convert');
+      }
+    };
     expect(formatPrice(value)).toBe('$0.00');
   });
 
-  test.each([['invalid', 'Out of Stock'], [0, 'Out of Stock'], [4, 'Low Stock (4 left)'],
-    [5, 'Limited Stock (5 available)'], [10, 'In Stock (10)']])
-    ('formats stock boundaries %s', (stock, expected) => expect(formatStock(stock)).toBe(expected));
+  test.each([
+    ['invalid', 'Out of Stock'],
+    [0, 'Out of Stock'],
+    [4, 'Low Stock (4 left)'],
+    [5, 'Limited Stock (5 available)'],
+    [10, 'In Stock (10)']
+  ])('formats stock boundaries %s', (stock, expected) => expect(formatStock(stock)).toBe(expected));
 
-  test.each([[' Alice ', ' Smith ', 'Alice Smith'], ['Alice', null, 'Alice'],
-    [null, 'Smith', 'Smith'], [null, null, 'Unknown User']])
-    ('formats user names %s %s', (first, last, expected) => expect(formatUserName(first, last)).toBe(expected));
+  test.each([
+    [' Alice ', ' Smith ', 'Alice Smith'],
+    ['Alice', null, 'Alice'],
+    [null, 'Smith', 'Smith'],
+    [null, null, 'Unknown User']
+  ])('formats user names %s %s', (first, last, expected) => expect(formatUserName(first, last)).toBe(expected));
 
   test('normalizes search terms and handles missing terms', () => {
     expect(formatSearchTerm('  hELLo   WORLD ')).toBe('Hello World');
