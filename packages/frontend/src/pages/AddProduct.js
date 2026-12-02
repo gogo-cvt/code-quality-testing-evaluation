@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { createProduct } from '../services/api';
+import { validateProduct } from '../utils/validation';
 
 const AddProduct = () => {
   const [name, setName] = useState('');
@@ -18,12 +19,15 @@ const AddProduct = () => {
       return;
     }
 
+    const product = { name, price, stock };
+    const { errors, valid } = validateProduct(product);
+    if (!valid) {
+      setError(errors.name || errors.price || errors.stock[0]);
+      return;
+    }
+
     try {
-      await createProduct({
-        name,
-        price: price,
-        stock: stock
-      });
+      await createProduct(product);
       navigate('/products');
     } catch (err) {
       setError(err.response?.data?.error || 'Failed to create product');

@@ -115,6 +115,11 @@ describe('formatting', () => {
     expect(formatSearchTerm(null)).toBe('');
   });
 
-  test.todo('returns Invalid Date for an invalid date string');
-  test.todo('returns Unknown User for names containing only whitespace');
+  test('returns Invalid Date for an invalid date string', () => {
+    expect(formatDate('not a date')).toBe('Invalid Date');
+  });
+
+  test('returns Unknown User for names containing only whitespace', () => {
+    expect(formatUserName('  ', '\t\n')).toBe('Unknown User');
+  });
 });

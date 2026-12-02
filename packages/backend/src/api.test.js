@@ -144,4 +144,7 @@ test('uses the app error handler for malformed JSON', async () => {
   expect(log).toHaveBeenCalled();
 });
 
-test.todo('returns 404 when reading a product that does not exist');
+test('returns 404 when reading a product that does not exist', async () => {
+  const response = await request(app).get('/api/products/999999').set('Authorization', `Bearer ${token}`).expect(404);
+  expect(response.body).toEqual({ error: 'Product not found' });
+});

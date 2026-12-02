@@ -142,5 +142,10 @@ describe('user list', () => {
     expect(log).toHaveBeenCalledWith(error);
   });
 
-  test.todo('includes users registered this week in the month filter too');
+  test('includes users registered this week in the month filter too', async () => {
+    render(<UserList />);
+    await screen.findByRole('heading', { name: 'Alice Smith' });
+    fireEvent.change(screen.getAllByRole('combobox')[0], { target: { value: 'month' } });
+    expect(headings()).toEqual(['Alice Smith', 'Bob Brown']);
+  });
 });

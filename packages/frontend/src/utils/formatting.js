@@ -3,6 +3,7 @@ export const formatDate = (date) => {
 
   try {
     const d = new Date(date);
+    if (Number.isNaN(d.getTime())) return 'Invalid Date';
     return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
   } catch (e) {
     console.error('Date formatting error:', e);

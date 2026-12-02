@@ -136,7 +136,7 @@ const UserList = () => {
 
           switch (joinedFilter) {
             case 'month':
-              joinedMatch = diffDays <= 30 && user.joinedCategory === 'recent';
+              joinedMatch = diffDays <= 30;
               break;
             case 'older':
               joinedMatch = diffDays > 30 && user.joinedCategory === 'old';

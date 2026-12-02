@@ -132,5 +132,16 @@ describe('product form', () => {
     expect(createProduct).not.toHaveBeenCalled();
   });
 
-  test.todo('rejects negative prices and stock before submitting');
+  test.each([
+    ['Price', 'Price must be positive'],
+    ['Stock', 'Stock cannot be negative']
+  ])('rejects a negative %s before submitting', (field, message) => {
+    renderForm(<AddProduct />);
+    const fields = { Price: '49', 'Product Name': 'Keyboard', Stock: '3' };
+    fields[field] = '-1';
+    fill(fields);
+    fireEvent.click(screen.getByRole('button', { name: 'Add Product' }));
+    expect(screen.getByText(message)).toBeInTheDocument();
+    expect(createProduct).not.toHaveBeenCalled();
+  });
 });

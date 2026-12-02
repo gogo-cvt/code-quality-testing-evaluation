@@ -196,26 +196,17 @@ npm run lighthouse
 - Database tests use `connect(':memory:')`; they never open the project's `database.sqlite` file. Importing `server.js` exposes the Express app without starting the development server.
 - Database initialization now waits for table creation and sample-data insertion before reporting that the connection is ready. Tests reproduce the premature initialization bug and verify the fix.
 - Product validation now accepts zero stock and marks negative stock as invalid; regression tests cover both cases.
+- Regression tests also cover negative product prices, the 30-day user filter, invalid dates, names containing only whitespace, and HTTP 404 for missing products.
 
 ### Verified coverage (2026-12-02)
 
-`npm run test:coverage` passes: 14 suites, 158 passing tests. Five additional cases are listed as `todo` and are not executed or counted as passing tests.
+`npm run test:coverage` passes with 164 tests across 14 suites.
 
 | Package  | Statements | Branches | Functions | Lines  |
 | -------- | ---------- | -------- | --------- | ------ |
 | Minimum  | 80%        | 60%      | 70%       | 80%    |
-| Backend  | 93.35%     | 89.87%   | 96.15%    | 93.06% |
-| Frontend | 98.40%     | 95.67%   | 100%      | 98.24% |
-
-### Known application issues
-
-These cases are listed as `test.todo`, so Jest reports them separately. They are not passing regression tests and must be implemented when the corresponding application bugs are fixed:
-
-- The product form accepts negative prices and stock.
-- The user list's month filter excludes users registered this week.
-- Date formatting does not detect invalid date strings.
-- Name formatting returns no fallback for whitespace-only names.
-- Reading a missing product returns success instead of HTTP 404.
+| Backend  | 93.42%     | 90.12%   | 96.15%    | 93.14% |
+| Frontend | 98.65%     | 96.18%   | 100%      | 98.51% |
 
 Jest coverage measures executed code, not performance or overall application correctness. Lighthouse scores are measured separately with `npm run lighthouse`; its current configuration audits the login route. Several forms still rely on placeholders without labels, and the code contains costly repeated list calculations and broad Lodash/Moment imports; these may affect other routes' accessibility and performance.
 

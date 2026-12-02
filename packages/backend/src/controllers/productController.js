@@ -69,6 +69,10 @@ exports.getProduct = (request, res) => {
       res.status(400).json({ error: error.message });
       return;
     }
+    if (!result) {
+      res.status(404).json({ error: 'Product not found' });
+      return;
+    }
     res.json({
       data: result,
       message: 'success'
