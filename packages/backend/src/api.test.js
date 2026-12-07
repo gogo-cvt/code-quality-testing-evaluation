@@ -38,6 +38,7 @@ test('registers, hashes passwords, logs in and lists only public user data', asy
   expect(registration.body).toEqual({ auth: true, token: expect.any(String) });
   const [stored] = await all('SELECT * FROM users WHERE username = ?', ['alice']);
   expect(stored.password).not.toBe(user.password);
+  expect(bcrypt.getRounds(stored.password)).toBe(10);
   expect(bcrypt.compareSync(user.password, stored.password)).toBe(true);
   const login = await request(app)
     .post('/api/auth/login')
@@ -59,6 +60,24 @@ test('rejects an unknown user and a wrong password', async () => {
     .send({ password: 'wrong', username: 'alice' })
     .expect(401);
   expect(response.body).toEqual({ auth: false, token: null });
+});
+
+test.each([undefined, 123, 'short', ' '.repeat(8), 'é'.repeat(37)])(
+  'rejects invalid registration passwords without creating an account',
+  async (password) => {
+    await request(app).post('/api/auth/register').send({ password, username: 'alice' }).expect(400);
+    expect(await all('SELECT id FROM users')).toEqual([]);
+  }
+);
+
+test('accepts a password at the bcrypt byte limit and rejects an overlong login', async () => {
+  const password = 'é'.repeat(36);
+  await request(app).post('/api/auth/register').send({ password, username: 'alice' }).expect(201);
+  await request(app).post('/api/auth/login').send({ password, username: 'alice' }).expect(200);
+  await request(app)
+    .post('/api/auth/login')
+    .send({ password: `${password}a`, username: 'alice' })
+    .expect(400);
 });
 
 test('reports a duplicate registration', async () => {
@@ -105,6 +124,34 @@ test('creates, reads and updates products with real SQLite queries', async () =>
 test('returns an empty product list', async () => {
   const response = await request(app).get('/api/products').set('Authorization', `Bearer ${token}`).expect(200);
   expect(response.body).toEqual({ data: [], message: 'success' });
+});
+
+test.each([
+  [{ price: -1 }, 'Price must be a non-negative number'],
+  [{ price: ' ' }, 'Price must be a non-negative number'],
+  [{ stock: -1 }, 'Stock must be a non-negative integer'],
+  [{ stock: 1.5 }, 'Stock must be a non-negative integer'],
+  [{ name: ' ' }, 'Product name is required']
+])('rejects invalid product fields %j', async (fields, message) => {
+  const response = await request(app)
+    .post('/api/products')
+    .set('Authorization', `Bearer ${token}`)
+    .send({ name: 'Mouse', price: 25, stock: 2, ...fields })
+    .expect(400);
+  expect(response.body).toEqual({ error: message });
+  expect(await all('SELECT id FROM products')).toEqual([]);
+});
+
+test('accepts numeric form values and rejects a negative stock update', async () => {
+  const auth = `Bearer ${token}`;
+  const created = await request(app)
+    .post('/api/products')
+    .set('Authorization', auth)
+    .send({ name: 'Mouse', price: '25.50', stock: '0' })
+    .expect(201);
+  const { id } = created.body;
+  await request(app).patch(`/api/products/${id}/stock`).set('Authorization', auth).send({ stock: -1 }).expect(400);
+  expect(await all('SELECT price, stock FROM products WHERE id = ?', [id])).toEqual([{ price: 25.5, stock: 0 }]);
 });
 
 test('finds similar usernames through the authenticated endpoint', async () => {

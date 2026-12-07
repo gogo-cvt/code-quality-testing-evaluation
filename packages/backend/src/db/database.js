@@ -6,7 +6,7 @@ const initDatabase = require('./migrations/init');
 
 let db;
 
-const DB_PATH = path.join(__dirname, '..', 'database.sqlite');
+const DB_PATH = path.join(__dirname, '..', '..', 'database.sqlite');
 
 const connect = async (dbPath = DB_PATH) => {
   if (db) {

@@ -72,7 +72,8 @@ describe('product controllers', () => {
 
   test('reports a failed product insertion', () => {
     database.run.mockImplementation((sql, params, callback) => callback(databaseError));
-    expectLoggedError(() => products.createProduct({ body: {} }, res));
+    const product = { name: 'Keyboard', price: 30, stock: 5 };
+    expectLoggedError(() => products.createProduct({ body: product }, res));
     expect(res.status).toHaveBeenCalledWith(500);
     expect(res.json).toHaveBeenCalledWith({ error: 'Error creating product' });
   });
@@ -113,7 +114,7 @@ describe('user controllers', () => {
       { body: { firstname: 'Alice', lastname: 'Test', password: 'Secret123', username: 'alice' } },
       res
     );
-    expect(bcrypt.hashSync).toHaveBeenCalledWith('Secret123', 8);
+    expect(bcrypt.hashSync).toHaveBeenCalledWith('Secret123', 10);
     expect(database.run).toHaveBeenCalledWith(
       expect.any(String),
       ['alice', 'hashed-password', 'Alice', 'Test'],

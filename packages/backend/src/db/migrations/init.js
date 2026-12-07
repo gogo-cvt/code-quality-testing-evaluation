@@ -1,5 +1,3 @@
-const bcrypt = require('bcryptjs');
-
 const initDatabase = async (db) => {
   const run = (sql, params = []) =>
     new Promise((resolve, reject) => {
@@ -31,16 +29,6 @@ const initDatabase = async (db) => {
       updated_at DATETIME
     )
   `);
-
-  const users = await get('SELECT COUNT(*) as count FROM users');
-  if (users.count === 0) {
-    await run('INSERT INTO users (firstname, lastname, username, password) VALUES (?, ?, ?, ?)', [
-      'Admin',
-      'User',
-      'admin',
-      bcrypt.hashSync('admin123', 8)
-    ]);
-  }
 
   const products = await get('SELECT COUNT(*) as count FROM products');
   if (products.count === 0) {

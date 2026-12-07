@@ -1,5 +1,3 @@
-const bcrypt = require('bcryptjs');
-
 const db = require('./database');
 
 const all = (sql, params = []) =>
@@ -28,9 +26,7 @@ afterEach(async () => {
 test('waits until tables and sample data are ready', async () => {
   const users = await all('SELECT * FROM users');
   const products = await all('SELECT * FROM products');
-  expect(users).toHaveLength(1);
-  expect(users[0].username).toBe('admin');
-  expect(bcrypt.compareSync('admin123', users[0].password)).toBe(true);
+  expect(users).toHaveLength(0);
   expect(products.map((product) => product.name)).toEqual(['Laptop', 'Smartphone', 'Headphones']);
 });
 

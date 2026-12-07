@@ -4,6 +4,8 @@ coverage/
 .lighthouseci/
 **/coverage/
 packages/frontend/build/
+packages/backend/*.sqlite*
+packages/backend/src/*.sqlite*
 
 .env
 .env.*

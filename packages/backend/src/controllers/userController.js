@@ -5,10 +5,16 @@ const { jwtSecret } = require('../config');
 const database_ = require('../db/database');
 const logger = require('../logger');
 
-exports.registerUser = (request, res) => {
-  const { firstname, lastname, password, username } = request.body;
+const isSupportedPassword = (password) =>
+  typeof password === 'string' && password.trim() !== '' && Buffer.byteLength(password, 'utf8') <= 72;
 
-  const hashedPassword = bcrypt.hashSync(password, 8);
+exports.registerUser = (request, res) => {
+  const { firstname, lastname, password, username } = request.body ?? {};
+  if (!isSupportedPassword(password) || password.length < 8) {
+    return res.status(400).json({ error: 'Use a password of at least 8 characters and at most 72 bytes' });
+  }
+
+  const hashedPassword = bcrypt.hashSync(password, 10);
 
   const database = database_.getDb();
 
@@ -32,7 +38,10 @@ exports.registerUser = (request, res) => {
 };
 
 exports.loginUser = (request, res) => {
-  const { password, username } = request.body;
+  const { password, username } = request.body ?? {};
+  if (!isSupportedPassword(password)) {
+    return res.status(400).json({ error: 'Password is required and must be at most 72 bytes' });
+  }
 
   const database = database_.getDb();
 
