@@ -2,11 +2,11 @@
   "name": "frontend",
   "version": "1.0.0",
   "scripts": {
-    "start": "react-scripts start",
-    "build": "react-scripts build",
-    "test": "react-scripts test --watchAll=false --runInBand",
-    "test:related": "react-scripts test --watchAll=false --runInBand --findRelatedTests",
-    "test:coverage": "react-scripts test --watchAll=false --runInBand --coverage",
+    "start": "vite --host 127.0.0.1 --port 3000 --strictPort",
+    "build": "vite build",
+    "test": "jest --runInBand",
+    "test:related": "jest --runInBand --findRelatedTests",
+    "test:coverage": "jest --runInBand --coverage",
     "lint": "eslint src",
     "typecheck": "tsc --noEmit"
   },
@@ -16,19 +16,15 @@
     "moment": "^2.30.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^6.30.1",
-    "react-scripts": "^5.0.1",
+    "react-router-dom": "^7.18.7",
     "web-vitals": "^5.1.0",
     "zustand": "^5.1.0"
   },
   "jest": {
     "clearMocks": true,
-    "transformIgnorePatterns": [
-      "node_modules[/\\\\](?!axios[/\\\\])"
-    ],
     "collectCoverageFrom": [
       "src/**/*.{js,jsx,ts,tsx}",
-      "!src/index.js",
+      "!src/index.jsx",
       "!src/setupTests.js",
       "!src/**/*.d.ts"
     ],
@@ -43,7 +39,14 @@
         "functions": 70,
         "lines": 80
       }
-    }
+    },
+    "testEnvironment": "jsdom",
+    "setupFilesAfterEnv": [
+      "<rootDir>/src/setupTests.js"
+    ],
+    "setupFiles": [
+      "<rootDir>/jest.env.cjs"
+    ]
   },
   "browserslist": {
     "production": [
@@ -58,10 +61,17 @@
     ]
   },
   "devDependencies": {
-    "@babel/plugin-proposal-private-property-in-object": "^7.21.11",
+    "@babel/core": "^7.0.0",
+    "@babel/preset-env": "^7.0.0",
+    "@babel/preset-react": "^7.0.0",
+    "@babel/preset-typescript": "^7.0.0",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^14.3.1",
-    "@types/node": "^18.19.75",
-    "@types/react": "^18.3.32"
+    "@types/node": "22.12.0",
+    "@types/react": "^18.3.32",
+    "@vitejs/plugin-react": "^6.3.1",
+    "jest": "^30.5.2",
+    "jest-environment-jsdom": "^30.5.2",
+    "vite": "^8.4.1"
   }
 }

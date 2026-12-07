@@ -143,7 +143,11 @@ Remember to make Prettier and ESLint work together!
 
 ## Project Setup
 
+Use Node.js 22.12 or newer for Vite and the backend installation tools.
+
 Copy `packages/backend/env.example` to `packages/backend/.env` and set `JWT_SECRET` to a random secret before starting the backend. `PORT` defaults to `3001`. Set `LOG_LEVEL=error` to hide informational JSON logs. The frontend template is in `packages/frontend/env.example`. For a different API address, set `REACT_APP_API_URL` in `packages/frontend/.env` before starting or building the frontend.
+
+The backend creates a local SQLite database at `packages/backend/database.sqlite` and seeds sample products. Create your first user through the registration form. Choose a password of at least 8 characters and at most 72 UTF-8 bytes. The backend stores a salted bcrypt hash. Local SQLite databases are excluded from Git.
 
 TypeScript is enabled for the React app shell, login, navigation, error boundary and session store. Existing JavaScript files still build and lint. Run `npm run typecheck` to check the TypeScript files.
 
@@ -167,7 +171,7 @@ npm run lint
 npm run format
 
 # Build project
-npm run build
+npm run build --workspace=frontend
 
 # Build the frontend and run Lighthouse CI
 npm run lighthouse
@@ -176,13 +180,12 @@ npm run lighthouse
 ## Testing setup
 
 - Backend: Jest is configured in `packages/backend/jest.config.js` with the Node environment.
-- Frontend: Jest uses the existing `react-scripts` setup (jsdom and JSX support), with coverage settings in `packages/frontend/package.json`.
-- Axios is transformed during frontend tests so its ES module imports work with the Jest version used by `react-scripts`.
+- Frontend: Vite starts and builds the application. Jest runs the React tests with jsdom and Babel, with coverage settings in `packages/frontend/package.json`.
 - Name test files `*.test.js` next to the code they test. Frontend tests must be inside `src`.
 - `npm test` runs both packages once.
 - `npm run test:coverage` checks each package against the thresholds above. Configuring these thresholds does not mean the required coverage has been reached.
 - Reports are generated in `packages/backend/coverage/` and `packages/frontend/coverage/`. Open `lcov-report/index.html` for the HTML report.
-- Coverage includes JavaScript and TypeScript source files, even untested ones; the frontend bootstrap file `src/index.js` and the test setup file `src/setupTests.js` are excluded.
+- Coverage includes JavaScript and TypeScript source files, even untested ones; the frontend bootstrap file `src/index.jsx` and the test setup file `src/setupTests.js` are excluded.
 - To run one package only: `npm test --workspace=backend` or `npm test --workspace=frontend`.
 - Before each commit, Husky runs `lint-staged`: ESLint and Prettier run on staged JavaScript files, followed by Jest tests related to changed source files. Staged JSON and Markdown files are formatted with Prettier.
 - Before each push, Husky runs `npm run test:coverage` for both packages and enforces the configured coverage thresholds.
@@ -195,18 +198,18 @@ npm run lighthouse
 - Backend: controller unit tests with mocked dependencies, JWT authentication middleware, Express endpoint integration tests, real SQLite operations and migrations, and server startup/shutdown.
 - Database tests use `connect(':memory:')`; they never open the project's `database.sqlite` file. Importing `server.js` exposes the Express app without starting the development server.
 - Database initialization now waits for table creation and sample-data insertion before reporting that the connection is ready. Tests reproduce the premature initialization bug and verify the fix.
-- Product validation now accepts zero stock and marks negative stock as invalid; regression tests cover both cases.
+- Product validation accepts zero stock and rejects negative values in both the form and the API. Regression tests cover both cases.
 - Regression tests also cover negative product prices, the 30-day user filter, invalid dates, names containing only whitespace, and HTTP 404 for missing products.
 
-### Verified coverage (2026-12-02)
+### Verified coverage (2026-12-07)
 
-`npm run test:coverage` passes with 164 tests across 14 suites.
+`npm run test:coverage` passes with 176 tests across 14 suites.
 
 | Package  | Statements | Branches | Functions | Lines  |
 | -------- | ---------- | -------- | --------- | ------ |
 | Minimum  | 80%        | 60%      | 70%       | 80%    |
-| Backend  | 93.42%     | 90.12%   | 96.15%    | 93.14% |
-| Frontend | 98.65%     | 96.18%   | 100%      | 98.51% |
+| Backend  | 93.81%     | 90.51%   | 96.29%    | 93.51% |
+| Frontend | 98.42%     | 96.18%   | 98.93%    | 98.26% |
 
 Jest coverage measures executed code, not performance or overall application correctness. Lighthouse scores are measured separately with `npm run lighthouse`; its current configuration audits the login route. Several forms still rely on placeholders without labels, and the code contains costly repeated list calculations and broad Lodash/Moment imports; these may affect other routes' accessibility and performance.
 

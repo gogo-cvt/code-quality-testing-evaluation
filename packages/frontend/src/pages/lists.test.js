@@ -19,7 +19,7 @@ const headings = () => screen.queryAllByRole('heading', { level: 3 }).map((headi
 function renderProducts() {
   getProducts.mockResolvedValue(products);
   return render(
-    <MemoryRouter future={{ v7_relativeSplatPath: true, v7_startTransition: true }}>
+    <MemoryRouter>
       <ProductList />
     </MemoryRouter>
   );

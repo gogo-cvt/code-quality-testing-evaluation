@@ -8,15 +8,16 @@ const frontendPrefix = path.join(root, 'packages', 'frontend', 'src') + path.sep
 const backendFiles = files.filter((file) => file.startsWith(backendPrefix));
 const frontendFiles = files.filter((file) => file.startsWith(frontendPrefix));
 
-function runRelatedTests(workspace, script, options, changedFiles) {
+function runRelatedTests(workspace, changedFiles) {
   if (changedFiles.length === 0) {
     return;
   }
 
   const workspaceRoot = path.join(root, 'packages', workspace);
+  const script = require.resolve('jest/bin/jest', { paths: [workspaceRoot] });
   const result = spawnSync(
     process.execPath,
-    [script, ...options, ...changedFiles.map((file) => path.relative(workspaceRoot, file))],
+    [script, '--runInBand', '--findRelatedTests', ...changedFiles.map((file) => path.relative(workspaceRoot, file))],
     { cwd: workspaceRoot, stdio: 'inherit' }
   );
 
@@ -29,16 +30,5 @@ function runRelatedTests(workspace, script, options, changedFiles) {
   }
 }
 
-runRelatedTests(
-  'backend',
-  path.join(root, 'packages', 'backend', 'node_modules', 'jest', 'bin', 'jest.js'),
-  ['--runInBand', '--findRelatedTests'],
-  backendFiles
-);
-
-runRelatedTests(
-  'frontend',
-  path.join(root, 'node_modules', 'react-scripts', 'scripts', 'test.js'),
-  ['--watchAll=false', '--runInBand', '--findRelatedTests'],
-  frontendFiles
-);
+runRelatedTests('backend', backendFiles);
+runRelatedTests('frontend', frontendFiles);

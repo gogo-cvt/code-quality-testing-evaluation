@@ -17,7 +17,7 @@ function fill(fields) {
 
 function renderForm(component) {
   return render(
-    <MemoryRouter future={{ v7_relativeSplatPath: true, v7_startTransition: true }} initialEntries={['/form']}>
+    <MemoryRouter initialEntries={['/form']}>
       <Routes>
         <Route element={component} path="/form" />
         <Route element={<h1>Products destination</h1>} path="/products" />

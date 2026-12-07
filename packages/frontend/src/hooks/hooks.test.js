@@ -12,7 +12,7 @@ jest.mock('axios');
 // eslint-disable-next-line react/prop-types
 function AuthWrapper({ children }) {
   return (
-    <MemoryRouter future={{ v7_relativeSplatPath: true, v7_startTransition: true }}>
+    <MemoryRouter>
       {children}
       <CurrentPath />
     </MemoryRouter>
