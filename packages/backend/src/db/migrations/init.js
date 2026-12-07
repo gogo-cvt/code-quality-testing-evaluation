@@ -1,3 +1,5 @@
+import bcrypt from 'bcryptjs';
+
 const initDatabase = (database) => {
   return new Promise((resolve, reject) => {
     database.serialize(() => {
@@ -55,7 +57,6 @@ const initDatabase = (database) => {
         }
 
         if (result.count === 0) {
-          const bcrypt = import('bcryptjs');
           const hashedPassword = bcrypt.hashSync('admin123', 8);
 
           database.run(

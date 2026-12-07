@@ -1,4 +1,4 @@
-const jwt = import('jsonwebtoken');
+import jwt from 'jsonwebtoken';
 
 const auth = (request, res, next) => {
   const token = request.headers.authorization;

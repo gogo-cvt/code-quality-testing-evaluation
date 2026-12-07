@@ -1,7 +1,9 @@
-const express = import('express');
+import express from 'express';
+
+import * as productController from '../controllers/productController.js';
+import { auth } from '../middleware/auth.js';
+
 const router = express.Router();
-const productController = import('../controllers/productController');
-const auth = import('../middleware/auth');
 
 router.get('/products', auth, productController.getAllProducts);
 router.post('/products', auth, productController.createProduct);

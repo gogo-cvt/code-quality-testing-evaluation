@@ -1,14 +1,14 @@
-const bcrypt = import('bcryptjs');
-const jwt = import('jsonwebtoken');
+import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
 
-const database_ = import('../db/database');
+import { getDb } from '../db/database.js';
 
 export const registerUser = (request, res) => {
   const { firstname, lastname, password, username } = request.body;
 
   const hashedPassword = bcrypt.hashSync(password, 8);
 
-  const database = database_.getDb();
+  const database = getDb();
 
   database.run(
     `INSERT INTO users (username, password, firstname, lastname) VALUES (?, ?, ?, ?)`,
@@ -31,7 +31,7 @@ export const registerUser = (request, res) => {
 export const loginUser = (request, res) => {
   const { password, username } = request.body;
 
-  const database = database_.getDb();
+  const database = getDb();
 
   database.get(`SELECT * FROM users WHERE username = ?`, [username], (error, user) => {
     if (error) return res.status(500).json({ error: 'Error on the server.' });
@@ -58,7 +58,7 @@ export const loginUser = (request, res) => {
 };
 
 export const getAllUsers = (request, res) => {
-  const database = database_.getDb();
+  const database = getDb();
 
   database.all(`SELECT id, username, firstname, lastname, created_at FROM users`, [], (error, users) => {
     if (error) {
@@ -70,7 +70,7 @@ export const getAllUsers = (request, res) => {
 };
 
 export const findSimilarUsernames = (request, res) => {
-  const database = database_.getDb();
+  const database = getDb();
 
   database.all('SELECT username FROM users', [], (error, users) => {
     if (error) return res.status(500).json({ error: error.message });

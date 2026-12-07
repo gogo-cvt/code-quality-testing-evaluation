@@ -1,7 +1,13 @@
-const sqlite3 = import('sqlite3').verbose();
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-const initDatabase = import('./migrations/init');
+
+import sqlite3Package from 'sqlite3';
+
+import { initDatabase } from './migrations/init.js';
+
+const sqlite3 = sqlite3Package.verbose();
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -16,8 +22,6 @@ const connect = async () => {
 
   return new Promise((resolve, reject) => {
     try {
-      const fs = import('node:fs');
-
       if (fs.existsSync(DB_PATH)) {
         const stats = fs.statSync(DB_PATH);
         console.log('Database file size:', stats.size, 'bytes');

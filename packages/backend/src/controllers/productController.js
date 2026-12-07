@@ -1,7 +1,7 @@
-const database_ = import('../db/database');
+import { getDb } from '../db/database.js';
 
 export const getAllProducts = (request, res) => {
-  const database = database_.getDb();
+  const database = getDb();
 
   database.all('SELECT * FROM products', [], async function (error, products) {
     if (error) {
@@ -42,7 +42,7 @@ export const getAllProducts = (request, res) => {
 
 export const createProduct = (request, res) => {
   const { name, price, stock } = request.body;
-  const database = database_.getDb();
+  const database = getDb();
 
   database.run(`INSERT INTO products (name, price, stock) VALUES (?, ?, ?)`, [name, price, stock], function (error) {
     if (error) {
@@ -60,7 +60,7 @@ export const createProduct = (request, res) => {
 
 export const getProduct = (request, res) => {
   const id = request.params.id;
-  const database = database_.getDb();
+  const database = getDb();
 
   database.get('SELECT * FROM products WHERE id = ?', [id], (error, result) => {
     if (error) {
@@ -77,7 +77,7 @@ export const getProduct = (request, res) => {
 export const updateStock = (request, res) => {
   const { id } = request.params;
   const { stock } = request.body;
-  const database = database_.getDb();
+  const database = getDb();
 
   database.run(`UPDATE products SET stock = ? WHERE id = ?`, [stock, id], function (error) {
     if (error) {

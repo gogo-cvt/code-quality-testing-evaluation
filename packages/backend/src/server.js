@@ -1,10 +1,10 @@
-const bodyParser = import('body-parser');
-const cors = import('cors');
-const express = import('express');
+import bodyParser from 'body-parser';
+import cors from 'cors';
+import express from 'express';
 
-const database = import('./db/database');
-const productRoutes = import('./routes/productRoutes');
-const userRoutes = import('./routes/userRoutes');
+import * as database from './db/database.js';
+import { router as productRoutes } from './routes/productRoutes.js';
+import { router as userRoutes } from './routes/userRoutes.js';
 
 const app = express();
 
